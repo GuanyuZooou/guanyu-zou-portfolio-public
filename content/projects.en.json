@@ -1,7 +1,7 @@
 {
   "language": "en",
   "title": "Guanyu Zou | Research & Technology Portfolio",
-  "description": "Guanyu Zou’s work spans computational materials research at The University of Manchester, engineering models, simulation automation and AI-assisted tools.",
+  "description": "Guanyu Zou develops engineering models and scientific software, uses AI to build tools and helps researchers apply computational methods. Her background is in materials research at The University of Manchester.",
   "categories": [
     {
       "id": "research",
@@ -21,9 +21,22 @@
   ],
   "featured": [
     "openfoam",
-    "career-intelligence",
-    "palette-miner"
+    "palette-miner",
+    "career-intelligence"
   ],
+  "featured_research": {
+    "title": "Multiscale Thermal Modelling",
+    "href": "#doctoral-research",
+    "link_label": "Doctoral research overview",
+    "media": {
+      "file": "assets/fem-workflow.svg",
+      "alt": "Conceptual diagram of finite-element modelling, from geometry and physics to numerical checks"
+    },
+    "featured_copy": {
+      "problem": "I model how fibre structure affects heat transfer and use those simulations to estimate thermal conductivity for furnace insulation design.",
+      "proof": "Explore the modelling workflow, tests on held-out conditions and the separate 3D imaging study."
+    }
+  },
   "projects": [
     {
       "id": "openfoam",
@@ -103,7 +116,7 @@
       },
       "featured_copy": {
         "problem": "Checks whether OpenFOAM heat-transfer simulations agree with analytical solutions and conserve energy.",
-        "proof": "The room case documents a heat imbalance after the solver met its stopping criteria."
+        "proof": "The room case shows how tightening the stopping rule reduced the heat imbalance on the same mesh."
       }
     },
     {
@@ -337,8 +350,9 @@
         }
       ],
       "featured_copy": {
+        "title": "Scientific Figure Palette Lab",
         "problem": "Analyses colours in a scientific figure and suggests a palette for a new chart.",
-        "proof": "The browser demo shows how to review colour roles and check contrast using sample figures."
+        "proof": "Try Palette Miner’s colour checks and export a proposed scheme from the browser demo."
       }
     },
     {

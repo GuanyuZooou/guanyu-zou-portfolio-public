@@ -112,8 +112,10 @@ def link_image(media):
 def featured_card(project):
     media = project.get("feature_media") or project["media"]
     copy = project["featured_copy"]
-    title = esc(project["title"])
-    actions = [f'<a href="{case_path(project)}" aria-label="Case study: {title}">Case study</a>']
+    title = esc(copy.get("title", project["title"]))
+    label = esc(project.get("link_label", "Case study"))
+    href = esc(project.get("href") or case_path(project))
+    actions = [f'<a href="{href}" aria-label="{label}: {title}">{label}</a>']
     if project.get("demo"):
         actions.append(f'<a href="{esc(project["demo"])}" aria-label="Live demo: {title}">Live demo</a>')
     return f'''<article class="v2-feature-card">
@@ -150,9 +152,11 @@ def home_page():
   </div>
   <ul id="{key}-projects">{projects}</ul>
 </section>''')
+    featured = [CATALOGUE["featured_research"], *(PROJECTS[key] for key in CATALOGUE["featured"])]
     body = HOME.substitute(
-        featured="\n".join(featured_card(PROJECTS[key]) for key in CATALOGUE["featured"]),
+        featured="\n".join(featured_card(project) for project in featured),
         groups="\n".join(groups),
+        cv='<a class="v2-button" href="assets/guanyu-zou-cv.pdf" download>Download CV (PDF)</a>',
         contacts=contact_links("v2-button"),
     )
     return page(CATALOGUE["title"], CATALOGUE["description"], "", body, home=True)
@@ -243,6 +247,7 @@ def legacy_page(path):
         text = re.sub(r'<nav class="v2-research-nav".*?</nav>', "", text, count=1, flags=re.S)
         text = text.replace("</header>", "</header>" + doctoral_navigation(path.name), 1)
     text = re.sub(r'<footer class="(?:footer|v2-footer)".*?</footer>', lambda _: footer(), text, count=1, flags=re.S)
+    text = text.replace('<main id="main-content">', '<main id="main-content" tabindex="-1">', 1)
     if "portfolio-v2.css" not in text:
         text = text.replace("</head>", '<link rel="stylesheet" href="portfolio-v2.css"><script src="portfolio-v2.js" defer></script></head>', 1)
     text = text.replace("assets/social-preview.png", "assets/social-preview-v2.png")

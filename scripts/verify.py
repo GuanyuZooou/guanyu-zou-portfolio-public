@@ -21,6 +21,7 @@ PROFILE_CONTACT = {
     "github": "https://github.com/GuanyuZooou",
 }
 SOCIAL = "assets/social-preview-v2.png"
+PUBLIC_CV = "assets/guanyu-zou-cv.pdf"
 PUBLIC_ROOT = {
     ".gitignore", ".nojekyll", "README.md", "CHANGELOG.md", "LICENSE",
     "robots.txt", "sitemap.xml", "script.js", "site-config.js", "styles.css",
@@ -155,12 +156,18 @@ def verify():
                 issues.append(f"{path}: inconsistent catalogue records")
             media[path] = entry
 
-    allowed_assets = baseline_assets | set(media) | {SOCIAL}
+    allowed_assets = baseline_assets | set(media) | {SOCIAL, PUBLIC_CV}
     actual_assets = {path.relative_to(ROOT).as_posix() for path in (ROOT / "assets").rglob("*") if path.is_file()}
     if actual_assets != allowed_assets:
         issues.append(f"asset allowlist mismatch: missing {sorted(allowed_assets - actual_assets)}, extra {sorted(actual_assets - allowed_assets)}")
     if SOCIAL in actual_assets and png_size(SOCIAL) != (1200, 630):
         issues.append(f"{SOCIAL}: expected 1200 × 630 pixels")
+    if PUBLIC_CV in actual_assets and not (ROOT / PUBLIC_CV).read_bytes().startswith(b"%PDF-"):
+        issues.append(f"{PUBLIC_CV}: expected a PDF file")
+    if "index.html" in pages:
+        cv_links = [attrs for tag, attrs in pages["index.html"].elements if tag == "a" and attrs.get("href") == PUBLIC_CV]
+        if len(cv_links) != 2 or any("download" not in attrs for attrs in cv_links):
+            issues.append("index.html: the hero and contact section must link to the public CV download")
 
     public_paths = expected_pages | allowed_assets | PUBLIC_ROOT
     tracked = set(git("ls-files", "-z", "--cached", "--others", "--exclude-standard").split("\0")) - {""}

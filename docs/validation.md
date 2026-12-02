@@ -43,3 +43,18 @@ These are internal walkthroughs, with no recruitment, hiring or adoption outcome
 - Confirm the public positioning “Researcher & technology builder” and the level of first-person ownership in the method and About copy.
 - Confirm the preferred description of your individual OpenFOAM, Career Intelligence, writing-skill and Palette contributions if you want more detail. The portfolio uses project-level wording where the public record does not distinguish human and AI work.
 - Confirm you want Portfolio v2.0 merged and published at the existing GitHub Pages URL.
+
+## Portfolio v2.2 · Professional Identity & Impact
+
+Local review on 2 December 2026 against `dd7239c`. The existing GitHub Pages release was checked by GET and remained on the previous content.
+
+| Check | Result |
+| --- | --- |
+| Desktop and mobile | Chromium loaded all 12 pages at 320, 390, 768, 1024 and 1440 px. All 60 checks returned 200, with one main heading per page and no image decoding failures, horizontal overflow or uncaught page errors. Reviewed the revised homepage and Professional Practice at desktop and mobile widths. |
+| Navigation | Mobile menu and category disclosure, doctoral overview and case links, legacy tablet section navigation, and keyboard skip-link focus passed. |
+| CV | Both homepage links point to the same one-page PDF. The hero button downloaded the file in Chromium. Extracted text and the rendered PDF were checked for layout and public information. |
+| Links and metadata | `scripts/verify.py` checked 273 internal references, the 12-page sitemap, social metadata and the file allowlist. GitHub confirmed 39 source URLs. Both demos and the Palette Actions run returned 200. LinkedIn returned 999 to the unauthenticated check. |
+| Demo smoke checks | Career Intelligence loaded its example data. Palette Lab displayed its sample palette and export controls. Neither initial view raised an uncaught browser error. |
+| Disclosure | The supported business and teaching counts are marked as reported and estimated, respectively. The doctoral card uses the existing conceptual diagram. The two doctoral scale figures and role-specific application materials remain outside the site and CV. |
+
+The before-and-after screenshots for this review are in `output/playwright/professional-identity-impact/`. Confirm the public CV and the business and teaching wording before deploying. Confirm release permission separately before adding doctoral scale figures.

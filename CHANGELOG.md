@@ -1,5 +1,13 @@
 # Changelog
 
+## Portfolio v2.2 · Professional Identity & Impact · Review candidate
+
+- Broadens the homepage introduction to engineering modelling, software development with AI assistance and technical support for researchers.
+- Adds an experience overview with reported cumulative content collaborations and estimated annual lab teaching engagements. The two doctoral entries link to their public methods.
+- Leads Selected Projects with the doctoral work and retains OpenFOAM, Palette Lab and Career Intelligence Lab. The doctoral card links to the existing research overview.
+- Moves industry collaboration, commercial briefs, technical training and user feedback into Professional Practice. Adds a one-page CV for public use to the homepage actions.
+- Restores section navigation on medium-width legacy pages and aligns their skip-link focus with the shared template.
+
 ## Portfolio v2 · Editorial alignment
 
 - Tightens the homepage introduction, doctoral research and About copy.
