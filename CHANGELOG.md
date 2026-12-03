@@ -1,5 +1,10 @@
 # Changelog
 
+## Portfolio v2.2 · Final copy polish
+
+- Refines the homepage introduction and presents all four experience items by capability.
+- Adds the Ruixing Group example from the public CV and uses Top-Journal Palette Miner consistently as the formal project name.
+
 ## Portfolio v2.2 · Professional Identity & Impact · Review candidate
 
 - Broadens the homepage introduction to engineering modelling, software development with AI assistance and technical support for researchers.

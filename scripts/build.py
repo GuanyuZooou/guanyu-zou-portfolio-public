@@ -112,7 +112,7 @@ def link_image(media):
 def featured_card(project):
     media = project.get("feature_media") or project["media"]
     copy = project["featured_copy"]
-    title = esc(copy.get("title", project["title"]))
+    title = esc(project["title"])
     label = esc(project.get("link_label", "Case study"))
     href = esc(project.get("href") or case_path(project))
     actions = [f'<a href="{href}" aria-label="{label}: {title}">{label}</a>']

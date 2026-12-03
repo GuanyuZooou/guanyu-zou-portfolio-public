@@ -350,7 +350,6 @@
         }
       ],
       "featured_copy": {
-        "title": "Scientific Figure Palette Lab",
         "problem": "Analyses colours in a scientific figure and suggests a palette for a new chart.",
         "proof": "Try Palette Miner’s colour checks and export a proposed scheme from the browser demo."
       }
