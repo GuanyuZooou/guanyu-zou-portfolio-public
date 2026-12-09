@@ -1,10 +1,12 @@
-"""Build static GitHub Pages HTML from the English catalogue. Standard library only."""
+"""Build the English and Simplified Chinese GitHub Pages editions."""
 
 import argparse
 import html
+from html.parser import HTMLParser
 import json
 from pathlib import Path
 import re
+import struct
 from string import Template
 from urllib.parse import urljoin
 from xml.sax.saxutils import escape as xml_escape
@@ -12,15 +14,18 @@ from xml.sax.saxutils import escape as xml_escape
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTENT = ROOT / "content"
-CATALOGUE = json.loads((CONTENT / "projects.en.json").read_text(encoding="utf-8"))
-PROJECTS = {item["id"]: item for item in CATALOGUE["projects"]}
-CATEGORIES = CATALOGUE["categories"]
-CATEGORY_LABEL = {item["id"]: item["label"] for item in CATEGORIES}
+LAYOUT = Template((CONTENT / "layout.html").read_text(encoding="utf-8"))
+HOME = Template((CONTENT / "home.html").read_text(encoding="utf-8"))
 CONFIG = json.loads((ROOT / "site-config.js").read_text(encoding="utf-8").split("=", 1)[1].strip().rstrip(";"))
 BASE = CONFIG["publicBaseUrl"]
 GITHUB = "https://github.com/GuanyuZooou/"
-LAYOUT = Template((CONTENT / "layout.html").read_text(encoding="utf-8"))
-HOME = Template((CONTENT / "home.en.html").read_text(encoding="utf-8"))
+ZH_DIR = "zh-cn/"
+LEGACY_DIAGRAMS = ("fem-workflow.svg", "ml-workflow.svg", "imaging-workflow.svg", "ai-workflow.svg")
+DOCTORAL_CASES = (("fem", "fem"), ("ml", "ml"), ("imaging", "imaging"))
+
+
+def read_json(name):
+    return json.loads((CONTENT / name).read_text(encoding="utf-8"))
 
 
 def esc(value):
@@ -32,53 +37,8 @@ def link(label, url, css=""):
     return f'<a{cls} href="{esc(url)}">{esc(label)}</a>'
 
 
-def contact_links(css):
-    if not CONFIG.get("contactApproved"):
-        return ""
-    return "\n".join(
-        link(label, prefix + CONFIG[key], css)
-        for key, label, prefix in (("email", "Email", "mailto:"), ("linkedin", "LinkedIn", ""), ("github", "GitHub", ""))
-        if CONFIG.get(key)
-    )
-
-
-def header(home=False):
-    prefix = "" if home else "index.html"
-    nav = "\n".join(link(label, prefix + "#" + anchor) for anchor, label in (
-        ("work", "Projects"), ("approach", "How I work"), ("about", "About"), ("contact", "Contact")
-    ))
-    return f'''<a class="skip-link" href="#main-content">Skip to main content</a>
-<header class="v2-header">
-  <div class="v2-wrap v2-header-inner">
-    <a class="v2-brand" href="index.html" aria-label="Guanyu Zou home">
-      <span class="v2-brand-mark" aria-hidden="true">GZ</span>
-      <span><strong>Guanyu Zou</strong><small>SCIENCE × APPLICATION</small></span>
-    </a>
-    <button type="button" class="v2-menu-toggle" aria-expanded="false" aria-controls="portfolio-navigation" hidden>Menu</button>
-    <nav id="portfolio-navigation" class="v2-nav" aria-label="Main navigation">{nav}</nav>
-  </div>
-</header>'''
-
-
-def footer():
-    return f'''<footer class="v2-footer">
-  <div class="v2-wrap"><span>Guanyu Zou <span class="v2-footer-separator">·</span> SCIENCE × APPLICATION</span>
-    <nav aria-label="Contact links">{contact_links("")}</nav>
-  </div>
-</footer>'''
-
-
-def page(title, description, path, body, home=False):
-    return LAYOUT.substitute(
-        language=esc(CATALOGUE["language"]),
-        title=esc(title),
-        description=esc(description),
-        canonical=esc(urljoin(BASE, path)),
-        social=esc(urljoin(BASE, "assets/social-preview-v2.png")),
-        header=header(home),
-        body="\n".join(line.rstrip() for line in body.splitlines()),
-        footer=footer(),
-    )
+def public_url(path):
+    return urljoin(BASE, path.removesuffix("index.html"))
 
 
 def case_path(project):
@@ -91,180 +51,324 @@ def source_url(project, target):
     return f'{GITHUB}{project["repo"]}/blob/{project["revision"]}/{target}'
 
 
-def picture(media):
-    return f'<img src="{esc(media["file"])}" alt="{esc(media["alt"])}" loading="lazy" decoding="async">'
+def localise_project(project, translation):
+    result = {**project, **translation}
+    if project.get("legacy"):
+        return result
+    for field in ("media", "feature_media"):
+        if field in project:
+            result[field] = {**project[field], **translation[field]}
+    if "gallery" in project:
+        result["gallery"] = [
+            {**image, **localised} for image, localised in zip(project["gallery"], translation["gallery"], strict=True)
+        ]
+    result["sections"] = []
+    if set(translation["sections"]) != {section["id"] for section in project["sections"]}:
+        raise ValueError(f'{project["id"]}: mismatched translated section IDs')
+    for section in project["sections"]:
+        localised = translation["sections"][section["id"]]
+        evidence = [
+            (label, target) for label, (_, target) in zip(
+                localised.get("evidenceLabels", []), section.get("evidence", []), strict=True
+            )
+        ]
+        result["sections"].append({**section, **localised, "evidence": evidence})
+    return result
 
 
-def figure(project, media):
-    source = media.get("source_url") or source_url(project, media["source"])
-    return f'''<figure class="v2-case-figure">
-  {link_image(media)}
+class LocalisedLegacy(HTMLParser):
+    """Translate visible copy and accessible labels without duplicating the English markup."""
+
+    def __init__(self, body, translations):
+        super().__init__(convert_charrefs=True)
+        self.parts = []
+        self.translations = translations
+        self.feed(body)
+        self.close()
+
+    def translated(self, value):
+        if any(char.isalpha() for char in value):
+            return self.translations[value]
+        return value
+
+    def handle_data(self, data):
+        core = data.strip()
+        if not core:
+            self.parts.append(data)
+            return
+        before, _, after = data.partition(core)
+        self.parts.append(esc(before + self.translated(core) + after))
+
+    def start(self, tag, attrs, ending):
+        self.parts.append(f"<{tag}")
+        for key, value in attrs:
+            if key in {"alt", "aria-label"}:
+                value = self.translated(value)
+            if key == "href":
+                if value in (
+                    GITHUB + "distill-scientific-writing-method",
+                    GITHUB + "evidence-based-scientific-writing-editor",
+                ):
+                    value += "/blob/main/README.zh-CN.md"
+                elif value == "https://guanyuzooou.github.io/top-journal-palette-miner/":
+                    value += "?lang=zh-CN"
+            self.parts.append(f' {key}="{esc(value)}"' if value is not None else f" {key}")
+        self.parts.append(ending)
+
+    def handle_starttag(self, tag, attrs):
+        self.start(tag, attrs, ">")
+
+    def handle_startendtag(self, tag, attrs):
+        self.start(tag, attrs, "/>")
+
+    def handle_endtag(self, tag):
+        self.parts.append(f"</{tag}>")
+
+
+class Edition:
+    def __init__(self, chinese, catalogue):
+        self.chinese = chinese
+        self.lang = "zh-CN" if chinese else "en"
+        self.dir = ZH_DIR if chinese else ""
+        self.root = "../" if chinese else ""
+        self.ui = read_json(f"locale.{self.lang}.json")
+        self.meta = read_json("projects.zh-CN.json") if chinese else catalogue
+        self.categories = {
+            item["id"]: self.meta["categories"][item["id"]]["label"] if chinese else item["label"]
+            for item in catalogue["categories"]
+        }
+        if chinese and ({item["id"] for item in catalogue["projects"]} != set(self.meta["projects"])
+                        or {item["id"] for item in catalogue["categories"]} != set(self.meta["categories"])):
+            raise ValueError("The Chinese catalogue must cover the same project and category IDs as English.")
+        self.projects = {
+            project["id"]: localise_project(project, self.meta["projects"][project["id"]]) if chinese else project
+            for project in catalogue["projects"]
+        }
+
+    def contact_links(self, css):
+        if not CONFIG.get("contactApproved"):
+            return ""
+        contacts = (("email", self.ui["email"], "mailto:"), ("linkedin", "LinkedIn", ""), ("github", "GitHub", ""))
+        return "\n".join(link(label, prefix + CONFIG[key], css) for key, label, prefix in contacts if CONFIG.get(key))
+
+    def header(self, path):
+        home = path == "index.html"
+        prefix = "" if home else "index.html"
+        nav = "\n".join(link(self.ui[label], prefix + "#" + anchor) for anchor, label in (
+            ("work", "navResearch"), ("approach", "navMethod"), ("about", "navAbout"), ("contact", "navContact")
+        ))
+        other_lang = "en" if self.chinese else "zh-CN"
+        other_path = ("../" if self.chinese else ZH_DIR) + ("" if home else path)
+        ui = {key: esc(value) for key, value in self.ui.items()}
+        return f'''<a class="skip-link" href="#main-content">{ui["skip"]}</a>
+<header class="v2-header">
+  <div class="v2-wrap v2-header-inner">
+    <a class="v2-brand" href="./" aria-label="{ui["homeLink"]}">
+      <span class="v2-brand-mark" aria-hidden="true">GZ</span>
+      <span><strong>Guanyu Zou</strong><small>{ui["brand"]}</small></span>
+    </a>
+    <div class="v2-header-actions">
+      <a class="v2-language" href="{other_path}" lang="{other_lang}" hreflang="{other_lang}">{ui["switchLabel"]}</a>
+      <button type="button" class="v2-menu-toggle" aria-expanded="false" aria-controls="portfolio-navigation" hidden>{ui["menu"]}</button>
+    </div>
+    <nav id="portfolio-navigation" class="v2-nav" aria-label="{ui["navigation"]}">{nav}</nav>
+  </div>
+</header>'''
+
+    def footer(self):
+        return f'''<footer class="v2-footer">
+  <div class="v2-wrap"><span>Guanyu Zou <span class="v2-footer-separator">·</span> {esc(self.ui["brand"])}</span>
+    <nav aria-label="{esc(self.ui["contactLinks"])}">{self.contact_links("")}</nav>
+  </div>
+</footer>'''
+
+    def page(self, title, description, path, body, legacy=False, research_nav=""):
+        en_url = public_url(path)
+        zh_url = public_url(ZH_DIR + path)
+        alternate_links = "\n  ".join(
+            f'<link rel="alternate" hreflang="{language}" href="{esc(url)}">'
+            for language, url in (("en", en_url), ("zh-CN", zh_url), ("x-default", en_url))
+        )
+        return LAYOUT.substitute(
+            language=self.lang,
+            title=esc(title),
+            description=esc(description),
+            canonical=esc(zh_url if self.chinese else en_url),
+            alternate_links=alternate_links,
+            root=self.root,
+            site_name=esc(self.ui["siteName"]),
+            locale="zh_CN" if self.chinese else "en_GB",
+            alternate_locale="en_GB" if self.chinese else "zh_CN",
+            social=esc(urljoin(BASE, "assets/social-preview-v2.png")),
+            social_alt=esc(self.ui["socialAlt"]),
+            header=self.header(path),
+            research_nav=research_nav,
+            body_class="v2-legacy" if legacy else "v2-page",
+            body=body if legacy else "\n".join(line.rstrip() for line in body.splitlines()),
+            footer=self.footer(),
+        )
+
+    def picture(self, media, priority=False):
+        file = media["file"]
+        dimensions = ""
+        if file.endswith(".png"):
+            with (ROOT / file).open("rb") as image:
+                image.seek(16)
+                width, height = struct.unpack(">II", image.read(8))
+            dimensions = f' width="{width}" height="{height}"'
+        loading = 'fetchpriority="high"' if priority else 'loading="lazy"'
+        return f'<img src="{self.root}{esc(file)}"{dimensions} alt="{esc(media["alt"])}" {loading} decoding="async">'
+
+    def figure(self, project, media):
+        source = media.get("source_url") or source_url(project, media["source"])
+        image = self.root + media["file"]
+        return f'''<figure class="v2-case-figure">
+  {self.picture(media)}
   <figcaption>{esc(media["caption"])}
-    <span>{link("Open full-size image", media["file"])} <span aria-hidden="true">·</span> {link("Source", source)}</span>
+    <span>{link(self.ui["fullImage"], image)} <span aria-hidden="true">·</span> {link(self.ui["source"], source)}</span>
   </figcaption>
 </figure>'''
 
+    def project_summary(self, project, status=True):
+        title = link(project["title"], case_path(project), "v2-project-link")
+        state = f'<span class="v2-project-state">{esc(project["status"])}</span>' if status else ""
+        return f'<h4>{title}</h4>{state}<p>{esc(project["summary"])}</p>'
 
-def link_image(media):
-    return f'<a href="{esc(media["file"])}" aria-label="{esc("Open full-size image: " + media["alt"])}">{picture(media)}</a>'
+    def project_list(self, group, status=True):
+        return "\n".join(
+            f'<li>{self.project_summary(project, status)}</li>'
+            for project in self.projects.values() if project["group"] == group
+        )
 
+    def home(self):
+        fields = {key: esc(value) for key, value in self.ui.items()}
+        fields.update(
+            headline=self.ui["headline"],
+            heroImage=self.picture(self.projects["openfoam"]["feature_media"], priority=True),
+            cvLink=f'<a class="v2-button" href="{self.root}assets/guanyu-zou-cv.pdf" download>{fields["cv"]}</a>',
+            contacts=self.contact_links("v2-button"),
+            doctoralProjects=self.project_list("doctoral", status=False),
+            engineeringProjects=self.project_list("engineering"),
+            knowledgeTitle=esc(self.categories["knowledge"]),
+            knowledgeProjects=self.project_list("knowledge"),
+            innovationTitle=esc(self.categories["innovation"]),
+            independentProjects=self.project_list("innovation"),
+            explorationProject=self.project_summary(self.projects["ai-for-science"], status=False),
+        )
+        return self.page(self.meta["title"], self.meta["description"], "index.html", HOME.substitute(fields))
 
-def featured_card(project):
-    media = project.get("feature_media") or project["media"]
-    copy = project["featured_copy"]
-    title = esc(project["title"])
-    label = esc(project.get("link_label", "Case study"))
-    href = esc(project.get("href") or case_path(project))
-    actions = [f'<a href="{href}" aria-label="{label}: {title}">{label}</a>']
-    if project.get("demo"):
-        actions.append(f'<a href="{esc(project["demo"])}" aria-label="Live demo: {title}">Live demo</a>')
-    return f'''<article class="v2-feature-card">
-  <div class="v2-feature-image">{picture(media)}</div>
-  <div class="v2-feature-body">
-    <h3>{title}</h3>
-    <p class="v2-feature-problem">{esc(copy["problem"])}</p>
-    <p class="v2-feature-proof">{esc(copy["proof"])}</p>
-    <div class="v2-feature-actions">{"".join(actions)}</div>
-  </div>
-</article>'''
-
-def row(project):
-    return f'''<li class="v2-project-row">
-  <div><h4>{link(project["title"], case_path(project))}</h4><p>{esc(project["summary"])}</p></div>
-  <span class="v2-project-state">{esc(project["status"])}</span>
-</li>'''
-
-
-def home_page():
-    groups = []
-    for category in CATEGORIES:
-        key = category["id"]
-        anchor = "lab" if key == "innovation" else key
-        label = esc(category["label"])
-        projects = "\n".join(row(p) for p in PROJECTS.values() if p["category"] == key)
-        groups.append(f'''<section class="v2-project-group" data-project-group="{key}" id="{anchor}" aria-labelledby="{key}-heading">
-  <div class="v2-project-group-intro">
-    <h3 id="{key}-heading">
-      <span data-category-label>{label}</span>
-      <button type="button" class="v2-category-toggle" aria-expanded="true" aria-controls="{key}-projects" hidden>{label}<span aria-hidden="true"></span></button>
-    </h3>
-    <p>{esc(category["description"])}</p>
-  </div>
-  <ul id="{key}-projects">{projects}</ul>
-</section>''')
-    featured = [CATALOGUE["featured_research"], *(PROJECTS[key] for key in CATALOGUE["featured"])]
-    body = HOME.substitute(
-        featured="\n".join(featured_card(project) for project in featured),
-        groups="\n".join(groups),
-        cv='<a class="v2-button" href="assets/guanyu-zou-cv.pdf" download>Download CV (PDF)</a>',
-        contacts=contact_links("v2-button"),
-    )
-    return page(CATALOGUE["title"], CATALOGUE["description"], "", body, home=True)
-
-def anchor(text):
-    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
-
-
-def section_id(section):
-    return section.get("id") or anchor(section["title"])
-
-
-def case_page(project):
-    category = project["category"]
-    group = "lab" if category == "innovation" else category
-    actions = [link("GitHub repository", GITHUB + project["repo"], "v2-button")]
-    if project.get("demo"):
-        actions.insert(0, link("Open live demo", project["demo"], "v2-button v2-button-primary"))
-    media = [project["media"]] if "media" in project else []
-    media += project.get("gallery", [])
-    sections = []
-    for section in project["sections"]:
-        citations = [link(label, source_url(project, source)) for label, source in section.get("evidence", [])]
-        evidence = '<ul class="v2-evidence-links">' + "".join(f"<li>{item}</li>" for item in citations) + "</ul>" if citations else ""
-        sections.append(f'''<section class="v2-case-section" id="{esc(section_id(section))}">
+    def case_section(self, project, section):
+        citations = [
+            f'<li>{link(label, source_url(project, source))}</li>' for label, source in section.get("evidence", [])
+        ]
+        evidence = (
+            f'<ul class="v2-evidence-links" aria-label="{esc(self.ui["archiveLabel"])}">{"".join(citations)}</ul>'
+            if citations else ""
+        )
+        return f'''<section class="v2-case-section" id="{esc(section["id"])}">
   <h2>{esc(section["title"])}</h2>
   <p>{esc(section["text"])}</p>
   {evidence}
-</section>''')
-    side_links = "".join(f'<li>{link(s["title"], "#" + section_id(s))}</li>' for s in project["sections"])
-    tags = "".join(f"<li>{esc(tag)}</li>" for tag in project["stack"])
-    related = ""
-    if project.get("related"):
-        other = PROJECTS[project["related"]]
-        relation = "Companion skill for applying the method" if category == "knowledge" and project["id"] == "writing-method" else "Companion skill for extracting methods"
-        related = f'<aside class="v2-related"><p class="v2-kicker">{relation}</p>{link(other["title"], case_path(other))}</aside>'
-    body = f'''<header class="v2-case-header">
+</section>'''
+
+    def case(self, project):
+        repo = GITHUB + project["repo"]
+        main = project["main"]
+        revision = project["revision"]
+        readme = f"{repo}/blob/main/{'README.zh-CN.md' if self.chinese else 'README.md'}"
+        entry = project.get("entry")
+        actions = [link(self.ui["primarySite"] if entry else self.ui["primaryReadme"], entry or readme,
+                        "v2-button v2-button-primary")]
+        actions.extend(link(label, url, "v2-button") for label, url in project.get("actions", []))
+        group = project["group"]
+        anchor = {"engineering": "research", "innovation": "lab"}.get(group, group)
+        label = self.categories.get(group, self.ui["engineering"])
+        images = [project[key] for key in ("media", "feature_media") if key in project] + project.get("gallery", [])
+        sections = project["sections"]
+        contents = "".join(f'<li>{link(section["title"], "#" + section["id"])}</li>' for section in sections)
+        tags = "".join(f"<li>{esc(tag)}</li>" for tag in project["stack"])
+        related = ""
+        if project.get("related"):
+            other = self.projects[project["related"]]
+            relation = self.ui["companionEditor" if project["id"] == "writing-method" else "companionMethod"]
+            related = f'<aside class="v2-related"><p>{esc(relation)}</p>{link(other["title"], case_path(other))}</aside>'
+        body = f'''<header class="v2-case-header">
   <div class="v2-wrap">
-    {link(CATEGORY_LABEL[category], "index.html#" + group, "v2-text-link")}
+    {link(label, "index.html#" + anchor, "v2-text-link")}
     <p class="v2-kicker">{esc(project["status"])}</p>
     <h1>{esc(project["title"])}</h1>
     <p class="v2-lead">{esc(project["summary"])}</p>
-    <ul class="v2-tags" aria-label="Technologies and methods">{tags}</ul>
     <div class="v2-actions">{"".join(actions)}</div>
+    <ul class="v2-tags" aria-label="{esc(self.ui["methods"])}">{tags}</ul>
   </div>
 </header>
 <div class="v2-wrap v2-case-content">
-  <aside class="v2-case-aside"><p class="v2-kicker">On this page</p><nav aria-label="Case sections"><ul>{side_links}</ul></nav>
-    <p class="v2-reviewed">Source version <time datetime="{esc(project["updated"])}">{esc(project["updated"])}</time></p>
+  <aside class="v2-case-aside">
+    <nav aria-label="{esc(self.ui["caseSections"])}"><p class="v2-kicker">{esc(self.ui["caseSections"])}</p><ul>{contents}</ul></nav>
+    <dl class="v2-versions" id="versions">
+      <dt>{esc(self.ui["currentVersion"])}</dt><dd>{link(main[:7], repo + "/commit/" + main)}</dd>
+      <dt>{esc(self.ui["archiveVersion"])}</dt><dd>{link(revision[:7], repo + "/commit/" + revision)}</dd>
+    </dl>
+    {link(self.ui["repo"], repo, "v2-text-link")}
   </aside>
-  <div class="v2-case-main">
+  <div class="v2-case-main" id="case-overview">
     <p class="v2-case-outcome">{esc(project["outcome"])}</p>
-    {figure(project, media[0]) if media else ""}
-    {"".join(sections)}
-    {"".join(figure(project, image) for image in media[1:])}
+    {self.figure(project, images[0]) if images else ""}
+    {''.join(self.case_section(project, section) for section in sections)}
+    {''.join(self.figure(project, image) for image in images[1:])}
     {related}
   </div>
 </div>'''
-    return page(project["title"] + " | Guanyu Zou", project["summary"], case_path(project), body)
+        return self.page(project["title"] + " | Guanyu Zou", project["summary"], case_path(project), body)
+
+    def legacy(self, project, translations):
+        path = case_path(project)
+        source = (ROOT / path).read_text(encoding="utf-8")
+        body = re.search(r"<main\b[^>]*>\n?(.*?)\n?</main>", source, re.S)[1]
+        if self.chinese:
+            body = "".join(LocalisedLegacy(body, translations).parts)
+        trail = ""
+        if project["group"] == "doctoral":
+            overview = link(self.ui["doctoral"], "index.html#doctoral-research")
+            cases = []
+            for target, label in DOCTORAL_CASES:
+                current = ' aria-current="page"' if target == project["id"] else ""
+                cases.append(f'<li><a href="{target}.html"{current}>{esc(self.ui[label])}</a></li>')
+            trail = (f'<nav class="v2-research-nav" aria-label="{esc(self.ui["doctoral"])}">'
+                     f'<div class="v2-wrap">{overview}<ul>{"".join(cases)}</ul></div></nav>')
+        return self.page(project["title"] + " | Guanyu Zou", project["summary"], path, body, True, trail)
 
 
-DOCTORAL_CASES = (
-    ("fem.html", "FEM"),
-    ("ml.html", "Scientific ML"),
-    ("imaging.html", "3D imaging"),
-)
+def translated_diagrams(translations):
+    def replace(match):
+        tag, body, closing = match.groups()
+        return tag + (esc(translations[body]) if any(char.isalpha() for char in body) else body) + closing
 
-
-def doctoral_navigation(current):
-    overview = link("Doctoral research", "index.html#doctoral-research")
-    cases = []
-    for target, label in DOCTORAL_CASES:
-        attributes = ' aria-current="page"' if target == current else ""
-        cases.append(f'<a href="{target}"{attributes}>{label}</a>')
-    return (
-        '<nav class="v2-research-nav" aria-label="Doctoral research">'
-        f'<div class="v2-wrap">{overview}<ul>'
-        + "".join(f"<li>{item}</li>" for item in cases)
-        + "</ul></div></nav>"
-    )
-
-
-def legacy_page(path):
-    text = path.read_text(encoding="utf-8")
-    text = re.sub(r'<a class="skip-link".*?</header>', lambda _: header(), text, count=1, flags=re.S)
-    if path.name in dict(DOCTORAL_CASES):
-        # Replace a previous generated trail before inserting the current one.
-        text = re.sub(r'<nav class="v2-research-nav".*?</nav>', "", text, count=1, flags=re.S)
-        text = text.replace("</header>", "</header>" + doctoral_navigation(path.name), 1)
-    text = re.sub(r'<footer class="(?:footer|v2-footer)".*?</footer>', lambda _: footer(), text, count=1, flags=re.S)
-    text = text.replace('<main id="main-content">', '<main id="main-content" tabindex="-1">', 1)
-    if "portfolio-v2.css" not in text:
-        text = text.replace("</head>", '<link rel="stylesheet" href="portfolio-v2.css"><script src="portfolio-v2.js" defer></script></head>', 1)
-    text = text.replace("assets/social-preview.png", "assets/social-preview-v2.png")
-    text = text.replace('property="og:site_name" content="Guanyu Zou | Research &amp; Engineering Portfolio"', 'property="og:site_name" content="Guanyu Zou · Research &amp; Technology"')
-    text = text.replace('content="Guanyu Zou — multiphysics simulation, scientific machine learning and 3D microstructure analysis"', 'content="Guanyu Zou, research and technology portfolio"')
-    return text
+    for name in LEGACY_DIAGRAMS:
+        source = (ROOT / "assets" / name).read_text(encoding="utf-8")
+        yield ZH_DIR + "assets/" + name, re.sub(
+            r"(<(?:text|title|desc)\b[^>]*>)([^<]*)(</(?:text|title|desc)>)", replace, source
+        )
 
 
 def build(check):
-    outputs = {"index.html": home_page()}
-    for project in PROJECTS.values():
-        name = case_path(project)
-        outputs[name] = legacy_page(ROOT / name) if project.get("legacy") else case_page(project)
-    urls = [urljoin(BASE, "" if name == "index.html" else name) for name in outputs]
-    outputs["sitemap.xml"] = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(
-        f"  <url><loc>{xml_escape(url)}</loc></url>\n" for url in urls
-    ) + "</urlset>\n"
+    catalogue = read_json("projects.en.json")
+    translations = read_json("legacy.zh-CN.json")
+    outputs = {}
+    for chinese in (False, True):
+        edition = Edition(chinese, catalogue)
+        outputs[edition.dir + "index.html"] = edition.home()
+        for project in edition.projects.values():
+            outputs[edition.dir + case_path(project)] = (
+                edition.legacy(project, translations["text"]) if project.get("legacy") else edition.case(project)
+            )
+
+    urls = [public_url(name) for name in outputs]
+    outputs["sitemap.xml"] = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        + "".join(f"  <url><loc>{xml_escape(url)}</loc></url>\n" for url in urls) + "</urlset>\n"
+    )
+    outputs.update(translated_diagrams(translations["diagrams"]))
     stale = []
     for name, text in outputs.items():
         path = ROOT / name
@@ -272,10 +376,11 @@ def build(check):
             if not path.is_file() or path.read_text(encoding="utf-8") != text:
                 stale.append(name)
         else:
+            path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(text, encoding="utf-8", newline="\n")
     if stale:
         raise SystemExit(f"Run python scripts/build.py. Stale outputs: {', '.join(stale)}")
-    print(f"{'Verified' if check else 'Built'} {len(outputs) - 1} HTML pages and sitemap.")
+    print(f"{'Verified' if check else 'Built'} {len(urls)} HTML pages, bilingual diagrams and sitemap.")
 
 
 if __name__ == "__main__":

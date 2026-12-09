@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#08131c">
+  <title>三维成像与结构分析 | Guanyu Zou</title>
+  <meta name="description" content="对比类 CT 图像与参考结构，核查分辨率和采样如何影响测量。">
+  <link rel="canonical" href="https://guanyuzooou.github.io/guanyu-zou-portfolio-public/zh-cn/imaging.html">
+  <link rel="alternate" hreflang="en" href="https://guanyuzooou.github.io/guanyu-zou-portfolio-public/imaging.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://guanyuzooou.github.io/guanyu-zou-portfolio-public/zh-cn/imaging.html">
+  <link rel="alternate" hreflang="x-default" href="https://guanyuzooou.github.io/guanyu-zou-portfolio-public/imaging.html">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../portfolio-v2.css">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Guanyu Zou · 材料研究与工程">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_GB">
+  <meta property="og:title" content="三维成像与结构分析 | Guanyu Zou">
+  <meta property="og:description" content="对比类 CT 图像与参考结构，核查分辨率和采样如何影响测量。">
+  <meta property="og:url" content="https://guanyuzooou.github.io/guanyu-zou-portfolio-public/zh-cn/imaging.html">
+  <meta property="og:image" content="https://guanyuzooou.github.io/guanyu-zou-portfolio-public/assets/social-preview-v2.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Guanyu Zou 的材料研究与工程作品集">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="三维成像与结构分析 | Guanyu Zou">
+  <meta name="twitter:description" content="对比类 CT 图像与参考结构，核查分辨率和采样如何影响测量。">
+  <meta name="twitter:image" content="https://guanyuzooou.github.io/guanyu-zou-portfolio-public/assets/social-preview-v2.png">
+  <script src="../portfolio-v2.js" defer></script>
+</head>
+<body class="v2-legacy">
+<a class="skip-link" href="#main-content">跳到主要内容</a>
+<header class="v2-header">
+  <div class="v2-wrap v2-header-inner">
+    <a class="v2-brand" href="./" aria-label="Guanyu Zou 首页">
+      <span class="v2-brand-mark" aria-hidden="true">GZ</span>
+      <span><strong>Guanyu Zou</strong><small>科学 × 应用</small></span>
+    </a>
+    <div class="v2-header-actions">
+      <a class="v2-language" href="../imaging.html" lang="en" hreflang="en">English</a>
+      <button type="button" class="v2-menu-toggle" aria-expanded="false" aria-controls="portfolio-navigation" hidden>菜单</button>
+    </div>
+    <nav id="portfolio-navigation" class="v2-nav" aria-label="主导航"><a href="index.html#work">项目</a>
+<a href="index.html#approach">工作方法</a>
+<a href="index.html#about">关于我</a>
+<a href="index.html#contact">联系</a></nav>
+  </div>
+</header>
+<nav class="v2-research-nav" aria-label="博士研究"><div class="v2-wrap"><a href="index.html#doctoral-research">博士研究</a><ul><li><a href="fem.html">传热建模</a></li><li><a href="ml.html">科学机器学习</a></li><li><a href="imaging.html" aria-current="page">三维成像</a></li></ul></div></nav>
+<main id="main-content" tabindex="-1">
+<section class="case-hero"><div class="wrap"><a class="back-link" href="index.html#work">← 返回项目</a><div class="case-kicker">博士研究</div><h1 class="case-title">三维成像与结构分析</h1><p class="case-intro">我开发 Python 工具，从受控的类 CT 图像中测量纤维结构，并检验分辨率和采样对测量结果的影响。</p><div class="case-toolkit"><div class="case-toolkit-item"><span>工具与方法</span><strong>Python · 体素处理 · Otsu 分割 · 连通域分析</strong></div><div class="case-toolkit-item"><span>重点</span><strong>CT 分辨率与纤维结构</strong></div><div class="case-toolkit-item"><span>状态</span><strong>研究案例</strong></div></div></div></section><div class="section wrap case-story"><aside class="case-side" aria-label="页内导航"><p class="mono">本页内容</p><a href="#challenge">01 / 研究问题</a><a href="#approach">02 / 我的工作</a><a href="#verification">03 / 测量核查</a><a href="#capability">04 / 工程意义</a></aside><div class="case-main"><section class="case-chapter" id="challenge"><div class="case-kicker">01 / 研究问题</div><h2>图像能告诉我们哪些纤维结构信息？</h2><p>CT 分辨率、采样和分割方式都会影响纤维结构测量。</p><p>我使用可控的三维图像，观察条件变化时哪些测量仍然有用。</p></section><section class="case-chapter" id="approach"><div class="case-kicker">02 / 我的工作</div><h2>用 Python 测量结构</h2><figure class="case-figure public-visual"><img src="assets/imaging-workflow.svg" width="780" height="350" loading="lazy" alt="在三维图像中分割纤维、测量结构并与参考值对照的概念流程"/><figcaption>三维图像分析工作流概念示意图。</figcaption></figure><div class="contribution-note"><h3>我的贡献</h3><p>我的 Python 工作流识别图像中的纤维区域，并测量其结构。</p></div><ul class="case-list"><li>保存三维图像和处理设置。</li><li>测量孔隙率、纤维取向及区域连通情况。</li><li>改变图像设置后重复测量。</li></ul></section><section class="case-chapter" id="verification"><div class="case-kicker">03 / 测量核查</div><h2>用参考结构核查测量</h2><p>我把从图像得到的测量与相应参考结构对照，再核查不同图像设置下各项测量的变化。</p><p>保存参数可重复运行，检查点可用于恢复中断的任务。</p></section><section class="case-chapter" id="capability"><div class="case-kicker">04 / 工程意义</div><h2>为模型选择测量量</h2><p>这些比较帮助判断哪些图像测量指标可用作模型输入。测量不确定性怎样影响传热预测，需要另做建模检验。</p><a class="link-arrow" href="tools.html#data">查看我如何组织分析 ↗</a></section><p class="publication-note"><strong>研究披露</strong><br/>详细研究结果目前受到披露限制。本作品集仅对研究作概括性介绍，重点展示研究方法、技术能力和潜在工程应用。</p><div class="case-next"><div><span class="mono">下一个项目</span><h3>面向材料研究的 AI</h3></div><a aria-label="查看下一个项目" href="ai-for-science.html">↗</a></div></div></div>
+</main>
+<footer class="v2-footer">
+  <div class="v2-wrap"><span>Guanyu Zou <span class="v2-footer-separator">·</span> 科学 × 应用</span>
+    <nav aria-label="联系方式"><a href="mailto:guanyuuzouuu@outlook.com">电子邮件</a>
+<a href="https://www.linkedin.com/in/guanyu-zou/">LinkedIn</a>
+<a href="https://github.com/GuanyuZooou">GitHub</a></nav>
+  </div>
+</footer>
+</body>
+</html>

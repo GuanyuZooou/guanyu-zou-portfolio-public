@@ -4,17 +4,29 @@
   const narrow = window.matchMedia("(max-width: 700px)");
 
   function updateMenu(open) {
+    const expanded = narrow.matches && open;
     menu.hidden = !narrow.matches;
-    menu.setAttribute("aria-expanded", String(narrow.matches && open));
-    nav.hidden = narrow.matches && !open;
+    menu.setAttribute("aria-expanded", String(expanded));
+    nav.hidden = narrow.matches && !expanded;
   }
 
   if (menu && nav) {
     updateMenu(false);
-    narrow.addEventListener("change", () => updateMenu(false));
+    narrow.addEventListener("change", () => {
+      const focused = document.activeElement;
+      updateMenu(narrow.matches && nav.contains(focused));
+      if (!narrow.matches && focused === menu) nav.querySelector("a")?.focus();
+    });
     menu.addEventListener("click", () => updateMenu(nav.hidden));
     nav.addEventListener("click", (event) => {
-      if (event.target.closest("a")) updateMenu(false);
+      const link = event.target.closest('a[href^="#"]');
+      if (!narrow.matches || !link) return;
+      updateMenu(false);
+      const target = document.getElementById(link.hash.slice(1));
+      if (target) {
+        if (!target.hasAttribute("tabindex")) target.tabIndex = -1;
+        target.focus({preventScroll: true});
+      }
     });
     document.addEventListener("keydown", (event) => {
       if (event.key === "Escape" && narrow.matches && !nav.hidden) {
@@ -24,75 +36,25 @@
     });
   }
 
-  const groups = [...document.querySelectorAll("[data-project-group]")].map(section => {
-    const toggle = section.querySelector(".v2-category-toggle");
-    return {
-      section,
-      toggle,
-      label: section.querySelector("[data-category-label]"),
-      panel: document.getElementById(toggle.getAttribute("aria-controls")),
-      mobileOpen: section.dataset.projectGroup === "research",
-    };
-  });
-  if (!groups.length) return;
-
-  function hashGroup(hash = location.hash) {
-    const target = document.getElementById(hash.slice(1));
-    return groups.find(({section}) => section.contains(target));
-  }
-
-  function updateCatalogue() {
-    const focus = document.activeElement;
-    for (const group of groups) {
-      const {toggle, label, panel} = group;
-      if (narrow.matches && panel.contains(focus)) group.mobileOpen = true;
-
-      const expanded = !narrow.matches || group.mobileOpen;
-      toggle.hidden = !narrow.matches;
-      toggle.setAttribute("aria-expanded", String(expanded));
-      label.hidden = narrow.matches;
-      panel.hidden = !expanded;
-
-      if (!narrow.matches && focus === toggle) {
-        panel.querySelector("a")?.focus({preventScroll: true});
+  const language = document.querySelector(".v2-language");
+  if (!language) return;
+  const counterpart = language.getAttribute("href");
+  const sections = [...document.querySelectorAll(
+    "main section[id], #research, #case-overview, #business-engagement, #technical-training"
+  )];
+  language.addEventListener("click", () => {
+    const headerBottom = document.querySelector(".v2-header").getBoundingClientRect().bottom;
+    const current = document.getElementById(location.hash.slice(1));
+    const currentTop = current?.getBoundingClientRect().top;
+    const readingLine = headerBottom + 44;
+    let fragment = "";
+    if (currentTop !== undefined && currentTop >= headerBottom - 16 && currentTop < window.innerHeight * .8) {
+      fragment = location.hash;
+    } else if (window.scrollY > 120) {
+      for (const section of sections) {
+        if (section.getBoundingClientRect().top <= readingLine) fragment = "#" + section.id;
       }
     }
-  }
-
-  for (const group of groups) {
-    group.toggle.addEventListener("click", () => {
-      group.mobileOpen = !group.mobileOpen;
-      if (!group.mobileOpen && group.panel.contains(document.activeElement)) group.toggle.focus();
-      updateCatalogue();
-    });
-  }
-
-  const initialGroup = hashGroup();
-  if (initialGroup && narrow.matches) initialGroup.mobileOpen = true;
-  updateCatalogue();
-  narrow.addEventListener("change", () => {
-    const group = hashGroup();
-    if (group && narrow.matches) group.mobileOpen = true;
-    updateCatalogue();
-  });
-
-  document.addEventListener("click", (event) => {
-    const href = event.target.closest('a[href^="#"]')?.getAttribute("href");
-    if (!narrow.matches || href !== location.hash) return;
-    const group = hashGroup(href);
-    if (group) {
-      group.mobileOpen = true;
-      updateCatalogue();
-    }
-  });
-
-  window.addEventListener("hashchange", () => {
-    const group = hashGroup();
-    if (group && narrow.matches) {
-      group.mobileOpen = true;
-      updateCatalogue();
-      const target = document.getElementById(location.hash.slice(1));
-      target.scrollIntoView();
-    }
+    language.setAttribute("href", counterpart + fragment);
   });
 })();

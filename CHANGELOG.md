@@ -1,5 +1,12 @@
 # Changelog
 
+## Portfolio v2.3 · Bilingual project integration
+
+- Brings materials research and the doctoral status into the introduction and makes the doctoral cases the first project group.
+- Gives OpenFOAM verification and scientific computing their own space, groups the writing Skills with Palette Lab, and presents career exploration and investment research as cross-domain work. Early AI research has a separate entry.
+- Links the six reviewed releases and their bilingual sites or READMEs, keeps fixed supporting evidence, and updates the two public tool captures.
+- Generates paired English and Simplified Chinese pages with shared anchors and language alternates. The existing English research bodies, approved CV and contact details use the previously published material.
+
 ## Portfolio v2.2 · Final copy polish
 
 - Refines the homepage introduction and presents all four experience items by capability.

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#08131c">
+  <title>科学计算工作流 | Guanyu Zou</title>
+  <meta name="description" content="将建模、批量计算和数据导出自动化，并核查设置、单位和输出。">
+  <link rel="canonical" href="https://guanyuzooou.github.io/guanyu-zou-portfolio-public/zh-cn/tools.html">
+  <link rel="alternate" hreflang="en" href="https://guanyuzooou.github.io/guanyu-zou-portfolio-public/tools.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://guanyuzooou.github.io/guanyu-zou-portfolio-public/zh-cn/tools.html">
+  <link rel="alternate" hreflang="x-default" href="https://guanyuzooou.github.io/guanyu-zou-portfolio-public/tools.html">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../portfolio-v2.css">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Guanyu Zou · 材料研究与工程">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_GB">
+  <meta property="og:title" content="科学计算工作流 | Guanyu Zou">
+  <meta property="og:description" content="将建模、批量计算和数据导出自动化，并核查设置、单位和输出。">
+  <meta property="og:url" content="https://guanyuzooou.github.io/guanyu-zou-portfolio-public/zh-cn/tools.html">
+  <meta property="og:image" content="https://guanyuzooou.github.io/guanyu-zou-portfolio-public/assets/social-preview-v2.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Guanyu Zou 的材料研究与工程作品集">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="科学计算工作流 | Guanyu Zou">
+  <meta name="twitter:description" content="将建模、批量计算和数据导出自动化，并核查设置、单位和输出。">
+  <meta name="twitter:image" content="https://guanyuzooou.github.io/guanyu-zou-portfolio-public/assets/social-preview-v2.png">
+  <script src="../portfolio-v2.js" defer></script>
+</head>
+<body class="v2-legacy">
+<a class="skip-link" href="#main-content">跳到主要内容</a>
+<header class="v2-header">
+  <div class="v2-wrap v2-header-inner">
+    <a class="v2-brand" href="./" aria-label="Guanyu Zou 首页">
+      <span class="v2-brand-mark" aria-hidden="true">GZ</span>
+      <span><strong>Guanyu Zou</strong><small>科学 × 应用</small></span>
+    </a>
+    <div class="v2-header-actions">
+      <a class="v2-language" href="../tools.html" lang="en" hreflang="en">English</a>
+      <button type="button" class="v2-menu-toggle" aria-expanded="false" aria-controls="portfolio-navigation" hidden>菜单</button>
+    </div>
+    <nav id="portfolio-navigation" class="v2-nav" aria-label="主导航"><a href="index.html#work">项目</a>
+<a href="index.html#approach">工作方法</a>
+<a href="index.html#about">关于我</a>
+<a href="index.html#contact">联系</a></nav>
+  </div>
+</header>
+
+<main id="main-content" tabindex="-1">
+<section class="case-hero"><div class="wrap"><a class="back-link" href="index.html#tools">← 返回项目</a><div class="case-kicker">我开发和使用的软件</div><h1 class="case-title">科学计算工具与工作流</h1><p class="case-intro">我编写脚本运行仿真、整理数据，也开发用于分析图表配色和审查论文草稿的工具。</p></div></section><div class="section wrap case-story"><aside class="case-side" aria-label="页内导航"><p class="mono">本页内容</p><a href="#simulation">01 / 仿真自动化</a><a href="#data">02 / 数据处理</a><a href="#palette">03 / Palette Lab</a><a href="#writing">04 / 科学写作工具</a></aside><div class="case-main"><section class="case-chapter" id="simulation"><div class="case-kicker">01 / 仿真自动化</div><h2>设置并批量运行仿真</h2><p>我用 Mathematica 生成纤维几何，用 COMSOL Java API 设置仿真，再用 PowerShell 批量运行。</p><div class="workflow-strip"><span>准备<b>几何与输入</b></span><span>运行<b>模型与求解器</b></span><span>检查<b>场与数据表</b></span></div><p>我用脚本从已保存的仿真文件中提取结果，也正尝试用 AI 智能体辅助这项工作。</p><h3 class="tool-subhead">导出前的核查</h3><p>导出前我核查数据集、变量、单位和区域，并保留计算日志及可重复运行的基准。</p><a class="link-arrow" href="fem.html">阅读有限元案例 ↗</a></section><section class="case-chapter" id="data"><div class="case-kicker">02 / 数据处理</div><h2>把仿真输出转为数据表</h2><p>我的 Python 脚本把仿真文件转成表格，并单独记录各次计算的设置。任务中断后，可从检查点继续。</p><div class="workflow-strip"><span>整理<b>输入与定义</b></span><span>记录<b>设置与进度</b></span><span>核查<b>输出与接口</b></span></div><h3 class="tool-subhead">把拟合模型用到仿真中</h3><p>我把拟合模型导出为公式或表格，再核查不同工具下的单位和计算值是否一致。</p><h3 class="tool-subhead">常用软件</h3><p>我用 pandas 整理数据表、用 scikit-learn 拟合模型，并用 SciPy 做数值计算。</p></section><section class="case-chapter" id="palette"><div class="case-kicker">03 / Palette Lab</div><h2>分析并复用图表配色</h2><p>我开发了浏览器工具，将相似的颜色归组、提示用途并导出配色。图像在使用者的设备上处理。Python 脚本支持更细致的分析。</p><div class="workflow-strip"><span>检查<b>颜色与对比度</b></span><span>复核<b>可能的颜色角色</b></span><span>导出<b>JSON、CSS 和报告</b></span></div><p>可以先调整建议用色及其角色，再将配色用于另一张图。</p><div class="tool-links"><a class="btn btn-primary" href="https://guanyuzooou.github.io/top-journal-palette-miner/?lang=zh-CN" target="_blank" rel="noopener noreferrer">打开 Palette Lab ↗</a><a class="link-arrow" href="https://github.com/GuanyuZooou/top-journal-palette-miner" target="_blank" rel="noopener noreferrer">查看源代码 ↗</a></div></section><section class="case-chapter" id="writing"><div class="case-kicker">04 / 科学写作工具</div><h2>提炼写作规则并应用</h2><p>我开发了两个用于科学写作的 AI Skill。一个从已发表论文中提炼写作规则，另一个帮助科研人员组织证据和修改论文。</p><div class="workflow-strip"><span>分析<b>来源示例</b></span><span>提炼<b>规则与例外</b></span><span>复核<b>稿件与论断</b></span></div><p>提炼工具为每条候选规则记录示例和例外。编辑工具核查图表能否支撑论断，以及各节能否清楚地展开论证。</p><p>编辑工具会标出需要证据的论断，科研人员负责核对科学含义并决定接受哪些修改。</p><div class="tool-links"><a class="link-arrow" href="https://github.com/GuanyuZooou/distill-scientific-writing-method/blob/main/README.zh-CN.md" target="_blank" rel="noopener noreferrer">提炼写作方法 Skill ↗</a><a class="link-arrow" href="https://github.com/GuanyuZooou/evidence-based-scientific-writing-editor/blob/main/README.zh-CN.md" target="_blank" rel="noopener noreferrer">科学写作编辑 Skill ↗</a></div></section></div></div>
+</main>
+<footer class="v2-footer">
+  <div class="v2-wrap"><span>Guanyu Zou <span class="v2-footer-separator">·</span> 科学 × 应用</span>
+    <nav aria-label="联系方式"><a href="mailto:guanyuuzouuu@outlook.com">电子邮件</a>
+<a href="https://www.linkedin.com/in/guanyu-zou/">LinkedIn</a>
+<a href="https://github.com/GuanyuZooou">GitHub</a></nav>
+  </div>
+</footer>
+</body>
+</html>
