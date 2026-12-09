@@ -1,51 +1,25 @@
 {
   "language": "en",
-  "title": "Guanyu Zou | Research & Technology Portfolio",
-  "description": "Guanyu Zou develops engineering models and scientific software, uses AI to build tools and helps researchers apply computational methods. Her background is in materials research at The University of Manchester.",
+  "title": "Guanyu Zou | Materials Research & Engineering",
+  "description": "Guanyu Zou’s portfolio of materials and heat-transfer research, scientific computing, 3D imaging, engineering verification and practical research tools.",
   "categories": [
     {
-      "id": "research",
-      "label": "Research & Engineering",
-      "description": "Heat-transfer models, CT image analysis and code that automates simulation work."
-    },
-    {
       "id": "knowledge",
-      "label": "AI & Knowledge Engineering",
-      "description": "Tools for scientific writing, analysing figure colours and applying them to new charts."
+      "label": "Research tools & knowledge engineering"
     },
     {
       "id": "innovation",
-      "label": "Innovation Lab",
-      "description": "A career tool, an investment research experiment and early ideas for AI in materials science."
+      "label": "Cross-domain projects"
     }
   ],
-  "featured": [
-    "openfoam",
-    "palette-miner",
-    "career-intelligence"
-  ],
-  "featured_research": {
-    "title": "Multiscale Thermal Modelling",
-    "href": "#doctoral-research",
-    "link_label": "Doctoral research overview",
-    "media": {
-      "file": "assets/fem-workflow.svg",
-      "alt": "Conceptual diagram of finite-element modelling, from geometry and physics to numerical checks"
-    },
-    "featured_copy": {
-      "problem": "I model how fibre structure affects heat transfer and use those simulations to estimate thermal conductivity for furnace insulation design.",
-      "proof": "Explore the modelling workflow, tests on held-out conditions and the separate 3D imaging study."
-    }
-  },
   "projects": [
     {
       "id": "openfoam",
       "title": "OpenFOAM Thermal Verification",
       "category": "research",
-      "status": "Benchmark study",
-      "updated": "2026-11-26",
-      "summary": "I built an automated workflow to check OpenFOAM heat-transfer simulations against analytical solutions and energy balances.",
-      "outcome": "On the same coarse room model, continuing the run with a stricter stopping rule cut the wall energy imbalance from 7.96% to 0.918%.",
+      "status": "Public numerical benchmark",
+      "summary": "I brought my finite-element verification practice to OpenFOAM, using independent solutions and conservation budgets to judge when a run was ready to use.",
+      "outcome": "A radiating room met the solver stopping criteria with 7.96% wall-energy imbalance. Continuing from that state reduced the imbalance to 0.918% against a 5% study threshold.",
       "stack": [
         "OpenFOAM 13",
         "Python",
@@ -62,8 +36,8 @@
       "revision": "38f8fc0f1b574ee8b0b5d41d3880cfa811748ce7",
       "sections": [
         {
-          "title": "Why check the energy balance?",
-          "text": "The workflow checks the mesh, records how the solver converges and compares results with independent calculations. In the room radiation model, the solver met its stopping criteria while the wall energy imbalance still exceeded the study’s 5% tolerance.",
+          "title": "Why did the room fail after the solver stopped?",
+          "text": "I wanted a check that did not depend on the same residual used to stop the run. In the coarse radiation case, the audit sums the signed wall powers and normalises the absolute net power by the sum of the positive powers. The result exposed a failed energy check even after the solver had met its stopping criteria.",
           "evidence": [
             [
               "Verification report",
@@ -77,8 +51,8 @@
           "id": "a-converged-run-still-left-an-energy-gap"
         },
         {
-          "title": "What changed in the second run",
-          "text": "The room run resumed from its previous endpoint on the same mesh, with the same number of radiation directions. It used a stricter convergence threshold for enthalpy and allowed more iterations. The wall energy imbalance then fell below 5%. In a separate set of slab benchmarks, all 21 configurations passed their checks.",
+          "title": "Continue the run and check the budget again",
+          "text": "The follow-up retained the 1,192-cell mesh and eight radiation directions. It tightened the outer enthalpy residual target from 10⁻³ to 10⁻⁴ and allowed more iterations. The wall budget passed on recheck. All 21 idealised slab configurations passed their separate analytical checks. The published site also walks through flow conservation and the transient cylinder’s heat budget.",
           "evidence": [
             [
               "Run and check scripts",
@@ -96,8 +70,8 @@
           "id": "tighten-the-stopping-rule-and-check-the-budget-again"
         },
         {
-          "title": "Scope of the benchmark",
-          "text": "The numerical checks cover the benchmark cases. How the room result changes with mesh size or radiation direction, and how it compares with experiments, remain open questions.",
+          "title": "What the benchmark supports",
+          "text": "The evidence covers numerical agreement and conservation for the cases and settings recorded here. Spatial and angular convergence for the room, time-step sensitivity for the transient cases and comparison with physical measurements remain open.",
           "evidence": [
             [
               "Scope and upstream attribution",
@@ -105,6 +79,17 @@
             ]
           ],
           "id": "what-the-evidence-establishes"
+        },
+        {
+          "id": "my-role",
+          "title": "My role and AI assistance",
+          "text": "I initiated the study, specified progression from official flow cases to heat transfer and required an environment lock, independent references and acceptance checks. Codex helped propose and implement case variants, built the Python runner and plots, and executed the documented runs and checks. The solver and official tutorial inputs came from the OpenFOAM Foundation.",
+          "evidence": [
+            [
+              "Project contribution record",
+              "https://github.com/GuanyuZooou/openfoam-thermal-verification/blob/3ec3ac62961a957092b8e43df9291dedfd57a238/README.md#my-role-and-how-i-used-ai"
+            ]
+          ]
         }
       ],
       "feature_media": {
@@ -114,75 +99,59 @@
         "source": "evidence/figures/fvdom-continuation/hotRadiationRoomFvDOM-conservation.png",
         "license": "Project-authored public figure. See upstream OpenFOAM attribution in THIRD_PARTY.md."
       },
-      "featured_copy": {
-        "problem": "Checks whether OpenFOAM heat-transfer simulations agree with analytical solutions and conserve energy.",
-        "proof": "The room case shows how tightening the stopping rule reduced the heat imbalance on the same mesh."
-      }
+      "group": "engineering",
+      "entry": "https://guanyuzooou.github.io/openfoam-thermal-verification/",
+      "actions": [
+        [
+          "Read the benchmark README",
+          "https://github.com/GuanyuZooou/openfoam-thermal-verification/blob/main/README.md"
+        ]
+      ],
+      "main": "3ec3ac62961a957092b8e43df9291dedfd57a238"
     },
     {
       "id": "fem",
-      "title": "3D FEM & thermal modelling",
+      "title": "Multiscale Thermal Modelling",
       "category": "research",
       "status": "Doctoral research",
-      "summary": "I built COMSOL models of fibre networks to study how heat moves through insulation.",
-      "outcome": "The workflow creates repeatable geometries and checks that simulation results can be compared.",
-      "stack": [
-        "COMSOL",
-        "FEM",
-        "Heat transfer"
-      ],
-      "legacy": true
+      "summary": "I use 3D finite-element models to study conduction and radiation through fibre networks.",
+      "legacy": true,
+      "group": "doctoral"
     },
     {
       "id": "ml",
       "title": "Scientific ML & surrogate modelling",
       "category": "research",
       "status": "Doctoral research",
-      "summary": "I built and tested models that estimate thermal conductivity for engineering calculations without rerunning full simulations.",
-      "outcome": "Grouped cross-validation keeps related runs together. Separate hold-out tests check predictions under unseen conditions.",
-      "stack": [
-        "Python",
-        "Grouped validation",
-        "Regression"
-      ],
-      "legacy": true
+      "summary": "I test simpler models that estimate conductivity without rerunning the full simulation.",
+      "legacy": true,
+      "group": "doctoral"
     },
     {
       "id": "imaging",
       "title": "3D imaging & structural analysis",
       "category": "research",
       "status": "Doctoral research",
-      "summary": "I tested how image resolution and sampling affect measurements of porosity, fibre orientation and connectivity in CT-like volumes.",
-      "outcome": "The workflow shows which measurements can be compared reliably under different imaging and processing choices.",
-      "stack": [
-        "3D imaging",
-        "Image analysis",
-        "Descriptors"
-      ],
-      "legacy": true
+      "summary": "I compare CT-like measurements with reference structures to check the effects of resolution and sampling.",
+      "legacy": true,
+      "group": "doctoral"
     },
     {
       "id": "tools",
-      "title": "Scientific tools & workflows",
+      "title": "Scientific computing workflows",
       "category": "research",
       "status": "Technical practice",
-      "summary": "I write scripts to build simulation geometry, run batches and organise results. I also build tools for working with figures and manuscripts.",
-      "outcome": "Documented settings help me repeat a run and find where a difference began.",
-      "stack": [
-        "COMSOL Java API",
-        "Python",
-        "Scientific workflows"
-      ],
-      "legacy": true
+      "summary": "I automate model setup, batch runs and data export, with checks on settings, units and outputs.",
+      "legacy": true,
+      "group": "engineering"
     },
     {
       "id": "writing-editor",
       "title": "Evidence-Based Scientific Writing Editor",
       "category": "knowledge",
-      "status": "Public Codex skill",
-      "updated": "2026-08-13",
-      "summary": "A reusable AI skill that helps researchers structure scientific arguments, organise evidence and revise manuscripts.",
-      "outcome": "The Editor reviews claims against the supplied results and helps place figures where they support the argument.",
+      "status": "Public Codex Skill",
+      "summary": "I wanted an editor that helps decide what the evidence supports before polishing a scientific draft.",
+      "outcome": "The public fictional case keeps a measured reduction in short-term water uptake and flags the evidence still needed for claims about pore sealing or waterproofing.",
       "stack": [
         "Codex skill",
         "Scientific editing",
@@ -193,8 +162,8 @@
       "related": "writing-method",
       "sections": [
         {
-          "title": "Review a draft or plan a paper",
-          "text": "Before suggesting changes, the Editor reads the draft and supporting results. Its public guide sets out 14 rules and gives a confidence level for each.",
+          "title": "Work from evidence before touching the prose",
+          "text": "The editor can audit a draft, plan figures and argument order, revise a passage or draft from supplied evidence. The 14-rule catalogue gives each rule an evidence basis and confidence level. In the tile example, the key decision is how far a ten-minute comparison can support the original wording.",
           "evidence": [
             [
               "Skill instructions",
@@ -212,20 +181,37 @@
           "id": "apply-an-editorial-method-to-a-new-manuscript"
         },
         {
-          "title": "Keep the author in charge of the claim",
-          "text": "The rules ask Codex to describe what the study observed before suggesting why it happened. They keep uncertainty visible when the mechanism is unclear. The author decides whether a change in meaning is justified. The effect on manuscript quality remains an open question.",
-          "id": "keep-editorial-decisions-accountable"
+          "title": "Keep the author in charge",
+          "text": "I set the standard for an edit that a reader could trace, including when to stop changing a sentence. Codex helped prepare the bilingual release, fictional teaching cases and checks. The author judges scientific meaning and approves the wording. Behavioural checks used synthetic material, and transfer beyond materials and composites needs testing.",
+          "id": "keep-editorial-decisions-accountable",
+          "evidence": [
+            [
+              "Contribution and release boundary",
+              "https://github.com/GuanyuZooou/evidence-based-scientific-writing-editor/blob/b2f4368e468127c699835b3166b1b4264a113628/README.md#who-shaped-the-project"
+            ]
+          ]
         }
-      ]
+      ],
+      "actions": [
+        [
+          "Try the water-uptake case",
+          "https://github.com/GuanyuZooou/evidence-based-scientific-writing-editor/blob/main/examples/04-water-uptake/README.md"
+        ],
+        [
+          "Try the figure-sequence case",
+          "https://github.com/GuanyuZooou/evidence-based-scientific-writing-editor/blob/main/examples/05-light-sensor/README.md"
+        ]
+      ],
+      "main": "b2f4368e468127c699835b3166b1b4264a113628",
+      "group": "knowledge"
     },
     {
       "id": "writing-method",
       "title": "Distill Scientific Writing Method",
       "category": "knowledge",
-      "status": "Public Codex skill",
-      "updated": "2026-08-13",
-      "summary": "An AI-assisted workflow that derives reusable writing principles from scientific publications, with expert commentary where available. It checks proposed rules against supporting evidence and counterexamples.",
-      "outcome": "Python scripts set up the review files and check that each draft rule includes fields for supporting examples and exceptions.",
+      "status": "Public Codex Skill",
+      "summary": "I built a method for learning editorial choices from a defined set of papers and turning the supported choices into conditional rules.",
+      "outcome": "A fictional Results opening leads from observations to a rule with an exception. The handoff records evidence, competing explanations and confidence for review.",
       "stack": [
         "Codex skill",
         "Source review",
@@ -236,8 +222,8 @@
       "related": "writing-editor",
       "sections": [
         {
-          "title": "Find patterns across papers",
-          "text": "The skill helps an analyst compare how authors explain methods, present results and qualify claims. It records what the papers show, what an author says about their choices and what the analyst infers. When examples disagree or the author’s contribution is unclear, the notes record that uncertainty.",
+          "title": "Find a pattern and look for an exception",
+          "text": "The method fixes the corpus, records evidence of writing responsibility and looks for counterexamples and journal or co-author effects. In the fictional walkthrough, a measured comparison can open Results when readers understand the metric. A metric definition comes first when its sign would otherwise be unclear.",
           "evidence": [
             [
               "Skill instructions",
@@ -255,8 +241,8 @@
           "id": "document-where-a-writing-rule-comes-from"
         },
         {
-          "title": "Turn the notes into a writing guide",
-          "text": "The skill writes a guide and a table linking each rule to examples and exceptions. A reviewer decides which rules are well supported and where they apply. The companion Editor can use a reviewed guide when working on another manuscript.",
+          "title": "Turn the review into a usable guide",
+          "text": "I defined a useful rule as one that explains a decision, shows its evidence and exceptions and can be used in another paper in the writer’s own words. The playbook records qualified guidance. Authors can bring a reviewed rule into the separate Editor as context. Codex helped document the workflow, build the public example and check the release.",
           "evidence": [
             [
               "Workspace setup script",
@@ -265,13 +251,17 @@
             [
               "File structure checks",
               "skills/distill-scientific-writing-method/scripts/validate_extraction.py"
+            ],
+            [
+              "Contribution record",
+              "https://github.com/GuanyuZooou/distill-scientific-writing-method/blob/c51118d2630831e762147e84b4d34e8eec911de2/README.md#who-shaped-the-project"
             ]
           ],
           "id": "hand-the-method-to-an-editor"
         },
         {
-          "title": "Check the files before using the guide",
-          "text": "In a check of the public scripts, the setup script created the expected files and refused to overwrite a populated directory. The checker caught incomplete records. The reviewer still decides whether the examples support the proposed rules.",
+          "title": "Check the handoff and judge the evidence",
+          "text": "The setup and validation scripts check that the review files and required fields are present. Published papers show final choices, and shared writing can leave ownership uncertain. The fictional case demonstrates how to document and challenge a decision. Conclusions about a real author require source-level evidence.",
           "evidence": [
             [
               "Validator source",
@@ -280,16 +270,23 @@
           ],
           "id": "verify-the-handoff-files"
         }
-      ]
+      ],
+      "actions": [
+        [
+          "Try the Results-opening case",
+          "https://github.com/GuanyuZooou/distill-scientific-writing-method/blob/main/examples/results-opening/README.md"
+        ]
+      ],
+      "main": "c51118d2630831e762147e84b4d34e8eec911de2",
+      "group": "knowledge"
     },
     {
       "id": "palette-miner",
       "title": "Top-Journal Palette Miner",
       "category": "knowledge",
       "status": "Public browser tool",
-      "updated": "2026-07-16",
-      "summary": "A browser tool that analyses colours in scientific figures and suggests how to use them in a new chart.",
-      "outcome": "Inspect a figure and check colour contrast in your browser. Export palette choices as JSON or CSS and save a report from Transfer Lab.",
+      "summary": "Palette Lab helps researchers understand what colour is doing in a figure and prepare a reviewable plan for their own chart.",
+      "outcome": "Inspect a built-in example or your own image. In Transfer, choose the number of series and what to highlight, then review and export a colour plan to use in your plotting tool.",
       "stack": [
         "Browser image analysis",
         "Python",
@@ -297,18 +294,17 @@
       ],
       "media": {
         "file": "assets/projects/palette-inspect.png",
-        "alt": "Palette Lab Inspect interface showing extracted colour candidates and visual roles for its built-in synthetic figure",
-        "caption": "The Inspect tab shows colour swatches and possible roles for a built-in example.",
-        "source_url": "https://guanyuzooou.github.io/top-journal-palette-miner/",
+        "alt": "Current Palette Lab Inspect view with the bundled synthetic plot and extracted colour candidates",
+        "caption": "The current Palette Lab Inspect view uses the bundled synthetic plot. Image processing runs in the browser.",
+        "source_url": "https://guanyuzooou.github.io/top-journal-palette-miner/?lang=en#lab",
         "license": "Capture of the owner’s public MIT-licensed interface and original synthetic example."
       },
       "repo": "top-journal-palette-miner",
       "revision": "4063ff7dfe6ae9e0f3d6e72d4e6623e119f57ef9",
-      "demo": "https://guanyuzooou.github.io/top-journal-palette-miner/",
       "sections": [
         {
-          "title": "Inspect colours in a figure",
-          "text": "Inspect samples colours from an image in your browser. It shows how common each colour is, suggests roles such as a data series, a neutral or a highlight, and checks contrast against white. Check those suggestions against what the figure is meant to communicate.",
+          "title": "Read the roles behind the colours",
+          "text": "I started with a practical problem in preparing paper figures. Inspect estimates pixel share, suggests roles such as data, neutral or emphasis, and checks contrast against white. Thin marks and image compression can skew those estimates. I check the suggestions against the original figure and its intended message.",
           "evidence": [
             [
               "Inspect and Transfer browser code",
@@ -318,8 +314,8 @@
           "id": "inspect-where-colour-does-work"
         },
         {
-          "title": "Try the palette on a new figure",
-          "text": "Transfer uses the chart type, number of series and what you want to highlight to suggest colours. The built-in example warns that it could not find a clear neutral colour. Review the contrast and emphasis before using the export.",
+          "title": "Transfer the design to a new chart",
+          "text": "I organised Transfer around a reviewer’s choices: which series need to be distinct, what belongs in the background and what needs emphasis. A colleague’s trial helped me refine the workflow. The bilingual interface keeps images and results when the language changes. Reports follow the selected language, with stable JSON and CSS identifiers.",
           "evidence": [
             [
               "Automated checks",
@@ -329,12 +325,16 @@
           "id": "transfer-and-export"
         },
         {
-          "title": "Where the examples come from",
-          "text": "The images on this page are original synthetic examples. The repository also includes separately licensed examples and lists their sources and any changes.",
+          "title": "Review the source and the limits",
+          "text": "The gallery uses original synthetic plots. The project also links four CC BY 4.0 publication cases with attribution and recorded modifications. Candidate roles are heuristic, and final checks belong at publication size. I defined the analysis around pixels and possible roles. I used AI to help build the tool. I review the outputs against the original examples.",
           "evidence": [
             [
               "Third-party notices",
               "THIRD_PARTY_NOTICES.md"
+            ],
+            [
+              "Project site and contribution note",
+              "https://github.com/GuanyuZooou/top-journal-palette-miner/blob/1d4eb4f0b68dc862a1b3a1347bc36e6debdb4da0/docs/index.html"
             ]
           ],
           "id": "credit-the-source"
@@ -349,19 +349,23 @@
           "license": "Original project artwork under MIT. Third-party figures are not redistributed here."
         }
       ],
-      "featured_copy": {
-        "problem": "Analyses colours in a scientific figure and suggests a palette for a new chart.",
-        "proof": "Try Palette Miner’s colour checks and export a proposed scheme from the browser demo."
-      }
+      "entry": "https://guanyuzooou.github.io/top-journal-palette-miner/?lang=en",
+      "actions": [
+        [
+          "Browse gallery and publication cases",
+          "https://guanyuzooou.github.io/top-journal-palette-miner/?lang=en#examples"
+        ]
+      ],
+      "main": "1d4eb4f0b68dc862a1b3a1347bc36e6debdb4da0",
+      "group": "knowledge"
     },
     {
       "id": "career-intelligence",
       "title": "Career Intelligence Lab",
       "category": "innovation",
-      "status": "Prototype with public demo",
-      "updated": "2026-11-26",
-      "summary": "I built a bilingual tool for researchers and engineers to track vacancies, match their experience to requirements and draft applications.",
-      "outcome": "The public demo shows where a match comes from and which points need checking. The local workspace supports drafting in English and Simplified Chinese.",
+      "status": "Public demo and local workspace",
+      "summary": "Career Intelligence Lab helps researchers and engineers explore unfamiliar roles, connect their experience to requirements and decide which applications are worth pursuing.",
+      "outcome": "Try a fictional candidate’s evidence or compare two searches over the same fictional vacancies. The bilingual workspace carries reviewed evidence into applications, follow-ups and retrospectives.",
       "stack": [
         "Node.js",
         "Local JSON workspace",
@@ -369,11 +373,10 @@
       ],
       "repo": "career-intelligence-lab",
       "revision": "bda2fed44a6452ca3a41fa8d7e9e1783dc672569",
-      "demo": "https://guanyuzooou.github.io/career-intelligence-lab/",
       "sections": [
         {
-          "title": "Match experience to the role",
-          "text": "The tool separates direct and transferable matches from possible matches, gaps and missing information. Each match keeps its source reference in English and Simplified Chinese. New or edited translations stay out of drafts until reviewed.",
+          "title": "Start from evidence and compare routes",
+          "text": "I wanted to make experience reviewable across fields. Evidence stays linked to its source when the interface language changes, and translated claims need review before use in a draft. The cross-industry case compares title-led and capability-led searches over the same fictional vacancies. It then lets readers examine entry requirements, learning cost and what they could demonstrate.",
           "evidence": [
             [
               "Matching and draft code",
@@ -382,13 +385,17 @@
             [
               "How the workspace stores sources",
               "docs/workspace.md"
+            ],
+            [
+              "Cross-industry design and acceptance",
+              "https://github.com/GuanyuZooou/career-intelligence-lab/blob/75d39b812609e8f065d05454c82037de0194e423/docs/research/cross-industry-discovery.md"
             ]
           ],
           "id": "start-with-proof-for-each-requirement"
         },
         {
-          "title": "Work with your own records locally",
-          "text": "The single-user workspace keeps your records on your own machine. You can review each match, its source and the wording before using a draft.",
+          "title": "Keep real records in a local workspace",
+          "text": "The local single-user workbench keeps source claims, reviewed wording, materials and feedback together in a versioned JSON file. The public site uses synthetic examples. I used Codex to help develop and check the workflow, drawing on my own questions about where evidence was missing and how to compare opportunities.",
           "evidence": [
             [
               "How files are saved",
@@ -398,8 +405,8 @@
           "id": "keep-the-private-workbench-local"
         },
         {
-          "title": "What was tested",
-          "text": "All 14 automated tests passed using fictional data. A browser walkthrough also checked saving, reviewing translations and preparing drafts. Hiring outcomes and multi-user use remain open questions.",
+          "title": "What was checked",
+          "text": "The earlier bilingual workspace had 14 synthetic regression checks. The documented cross-industry increment passed 43 automated tests and exercised the bilingual decision steps in Chromium. These records support the tested workflows. Hiring outcomes and real-world gains from the search method still need prospective evidence.",
           "evidence": [
             [
               "Automated tests",
@@ -408,6 +415,10 @@
             [
               "Browser test record",
               "docs/validation-and-release.md"
+            ],
+            [
+              "Prospective evaluation protocol",
+              "https://github.com/GuanyuZooou/career-intelligence-lab/blob/75d39b812609e8f065d05454c82037de0194e423/docs/evaluation/cross-industry-protocol.md"
             ]
           ],
           "id": "what-was-tested"
@@ -415,24 +426,28 @@
       ],
       "media": {
         "file": "assets/projects/career-evidence.png",
-        "alt": "Career Intelligence Lab demo showing a job requirement, a possible match, its source and a question to check",
-        "caption": "The public demo uses fictional candidate information. Here, it shows a possible match and a question the candidate needs to check.",
-        "source_url": "https://guanyuzooou.github.io/career-intelligence-lab/",
+        "alt": "Public Career Intelligence Lab example comparing a fictional vacancy requirement with fictional candidate evidence",
+        "caption": "The public interactive example uses fictional people and roles. Readers can inspect what supports a match and what still needs checking.",
+        "source_url": "https://guanyuzooou.github.io/career-intelligence-lab/?lang=en#demo",
         "license": "Portfolio capture of the owner’s MIT-licensed public demo, using its synthetic fixture."
       },
-      "featured_copy": {
-        "problem": "Helps researchers and engineers match their experience to job requirements and draft applications in English or Simplified Chinese.",
-        "proof": "The public demo uses fictional data to show where matches come from and which ones need review."
-      }
+      "entry": "https://guanyuzooou.github.io/career-intelligence-lab/?lang=en",
+      "actions": [
+        [
+          "Try the cross-industry case",
+          "https://guanyuzooou.github.io/career-intelligence-lab/explore.html?lang=en"
+        ]
+      ],
+      "main": "75d39b812609e8f065d05454c82037de0194e423",
+      "group": "innovation"
     },
     {
       "id": "investment-research",
       "title": "Personal Investment Research",
       "category": "innovation",
       "status": "Offline research preview",
-      "updated": "2026-11-26",
-      "summary": "A Python research tool for comparing investment plans under the same assumptions, developed after a trading rule performed poorly on historical data.",
-      "outcome": "The offline tool filters options by the user’s constraints and records cash and holdings so the plan comparison can be checked.",
+      "summary": "A historical test led me to set aside a fixed trading rule and build an offline tool for comparing plans with common assumptions.",
+      "outcome": "The rule made money in 2 of 14 historical test quarters and trailed a capital-matched hold benchmark in all 14. The subsequent Python tool compares four plans in a reproducible synthetic example.",
       "stack": [
         "Python command-line tool",
         "Historical testing",
@@ -449,8 +464,8 @@
       "revision": "4194da8bee8f9043bcd302abeb6e5faca086913d",
       "sections": [
         {
-          "title": "What the historical test showed",
-          "text": "I tested a rule for buying stocks after a price drop. The historical simulation made a profit in 2 of 14 complete quarters held out for testing. It lagged a buy-and-hold comparison with matched capital in all 14. The result depends on which stocks were included and how orders were simulated. Data vendors may revise records, some data had already been inspected, and daily prices do not show which price was reached first.",
+          "title": "Let the historical result change the plan",
+          "text": "I wanted to know whether a simple buy-the-dip rule was worth automating for a small account. I compared simulated fills and costs with a hold benchmark sized by training-period capital use. The tested universe, vendor revisions, prior inspection of some prices and unknown intraday order limit the inference. Under the tested assumptions, I set the rule aside.",
           "evidence": [
             [
               "Historical results and limits",
@@ -463,13 +478,17 @@
             [
               "Historical data sources",
               "stock_research/repro_data/DATA_SOURCES.md"
+            ],
+            [
+              "Historical chart and attribution",
+              "https://github.com/GuanyuZooou/personal-investment-research/blob/f10b28b6b15c4ee7b2bea7609c2e131031fff31d/stock_research/research_v2/README.md#historical-chart-provenance"
             ]
           ],
           "id": "let-a-negative-result-change-the-question"
         },
         {
-          "title": "Compare plans under the same conditions",
-          "text": "The offline tool screens a catalogue against the user’s constraints and can return an empty list. Its example compares a 60/40 allocation with holding cash, buying and holding a broad equity investment, and investing in stages. All four use the same simulated prices in pounds, deposits and costs. The example checks the workflow. Its usefulness in real markets remains untested.",
+          "title": "Make the next comparison reproducible",
+          "text": "The local tool compares a 60/40 stock–bond allocation, cash, an equity hold and staged investing on the same generated price path and deposits. In the walkthrough, shortening a fictional plan from 60 to 24 months changes total funding. The current comparison still needs approved market inputs and forward validation.",
           "evidence": [
             [
               "Screening code",
@@ -491,8 +510,8 @@
           "id": "compare-plans-on-the-same-assumptions"
         },
         {
-          "title": "How I worked with AI on the project",
-          "text": "I set the research question, asked for a common basis for comparison and kept the poor historical result in the record. ChatGPT and Codex helped find sources, design the tests, write code and check the results. The tool compares assumptions for research and gives no investment recommendation or trade instruction.",
+          "title": "My role and AI assistance",
+          "text": "I chose the question, limited the work to research and simulation, asked for costs and comparable controls and decided to retain the poor result. ChatGPT and Codex helped review sources, design checks, implement the tool and verify the arithmetic. The demonstration is a research example.",
           "evidence": [
             [
               "Project decisions and contributions",
@@ -501,20 +520,24 @@
           ],
           "id": "decisions-and-collaboration"
         }
-      ]
+      ],
+      "actions": [
+        [
+          "Download the bilingual demo (MP4)",
+          "https://github.com/GuanyuZooou/personal-investment-research/blob/main/stock_research/docs/platform/media/plan-comparison-demo.mp4?raw=true"
+        ]
+      ],
+      "main": "f10b28b6b15c4ee7b2bea7609c2e131031fff31d",
+      "group": "innovation"
     },
     {
       "id": "ai-for-science",
       "title": "AI for materials research",
       "category": "innovation",
       "status": "Exploratory direction",
-      "summary": "I’m exploring how knowledge of materials can guide the choice of data, inputs and tests for machine learning.",
-      "outcome": "The work is at the stage of defining questions, data requirements and evaluation plans.",
-      "stack": [
-        "Scientific ML",
-        "Research design"
-      ],
-      "legacy": true
+      "summary": "I’m exploring which structural measurements are useful for predicting material properties and how I could test them.",
+      "legacy": true,
+      "group": "exploration"
     }
   ]
 }

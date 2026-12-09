@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#08131c">
+  <title>多尺度传热建模 | Guanyu Zou</title>
+  <meta name="description" content="用三维有限元模型研究纤维网络中的导热与辐射。">
+  <link rel="canonical" href="https://guanyuzooou.github.io/guanyu-zou-portfolio-public/zh-cn/fem.html">
+  <link rel="alternate" hreflang="en" href="https://guanyuzooou.github.io/guanyu-zou-portfolio-public/fem.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://guanyuzooou.github.io/guanyu-zou-portfolio-public/zh-cn/fem.html">
+  <link rel="alternate" hreflang="x-default" href="https://guanyuzooou.github.io/guanyu-zou-portfolio-public/fem.html">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../portfolio-v2.css">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Guanyu Zou · 材料研究与工程">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_GB">
+  <meta property="og:title" content="多尺度传热建模 | Guanyu Zou">
+  <meta property="og:description" content="用三维有限元模型研究纤维网络中的导热与辐射。">
+  <meta property="og:url" content="https://guanyuzooou.github.io/guanyu-zou-portfolio-public/zh-cn/fem.html">
+  <meta property="og:image" content="https://guanyuzooou.github.io/guanyu-zou-portfolio-public/assets/social-preview-v2.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Guanyu Zou 的材料研究与工程作品集">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="多尺度传热建模 | Guanyu Zou">
+  <meta name="twitter:description" content="用三维有限元模型研究纤维网络中的导热与辐射。">
+  <meta name="twitter:image" content="https://guanyuzooou.github.io/guanyu-zou-portfolio-public/assets/social-preview-v2.png">
+  <script src="../portfolio-v2.js" defer></script>
+</head>
+<body class="v2-legacy">
+<a class="skip-link" href="#main-content">跳到主要内容</a>
+<header class="v2-header">
+  <div class="v2-wrap v2-header-inner">
+    <a class="v2-brand" href="./" aria-label="Guanyu Zou 首页">
+      <span class="v2-brand-mark" aria-hidden="true">GZ</span>
+      <span><strong>Guanyu Zou</strong><small>科学 × 应用</small></span>
+    </a>
+    <div class="v2-header-actions">
+      <a class="v2-language" href="../fem.html" lang="en" hreflang="en">English</a>
+      <button type="button" class="v2-menu-toggle" aria-expanded="false" aria-controls="portfolio-navigation" hidden>菜单</button>
+    </div>
+    <nav id="portfolio-navigation" class="v2-nav" aria-label="主导航"><a href="index.html#work">项目</a>
+<a href="index.html#approach">工作方法</a>
+<a href="index.html#about">关于我</a>
+<a href="index.html#contact">联系</a></nav>
+  </div>
+</header>
+<nav class="v2-research-nav" aria-label="博士研究"><div class="v2-wrap"><a href="index.html#doctoral-research">博士研究</a><ul><li><a href="fem.html" aria-current="page">传热建模</a></li><li><a href="ml.html">科学机器学习</a></li><li><a href="imaging.html">三维成像</a></li></ul></div></nav>
+<main id="main-content" tabindex="-1">
+<section class="case-hero"><div class="wrap"><a class="back-link" href="index.html#work">← 返回项目</a><div class="case-kicker">博士研究</div><h1 class="case-title">三维有限元与传热建模</h1><p class="case-intro">我建立三维 COMSOL 模型，研究纤维结构如何影响保温材料中的传热。</p><div class="case-toolkit"><div class="case-toolkit-item"><span>工具与方法</span><strong>COMSOL Multiphysics · 有限元法 · Wolfram Language · Java · PowerShell</strong></div><div class="case-toolkit-item"><span>重点</span><strong>导热与表面对表面辐射</strong></div><div class="case-toolkit-item"><span>状态</span><strong>研究案例</strong></div></div></div></section><div class="section wrap case-story"><aside class="case-side" aria-label="页内导航"><p class="mono">本页内容</p><a href="#challenge">01 / 研究问题</a><a href="#approach">02 / 我的工作</a><a href="#verification">03 / 模型核查</a><a href="#capability">04 / 工程意义</a></aside><div class="case-main"><section class="case-chapter" id="challenge"><div class="case-kicker">01 / 研究问题</div><h2>热量如何通过纤维网络？</h2><p>我改变模型中纤维的排列，比较热量通过保温材料的方式。</p><p>我用有限元法（FEM）同时模拟导热和表面对表面辐射。</p></section><section class="case-chapter" id="approach"><div class="case-kicker">02 / 我的工作</div><h2>建立并运行三维纤维模型</h2><figure class="case-figure public-visual"><img src="assets/fem-workflow.svg" width="780" height="350" loading="lazy" alt="构建纤维几何、求解传热和核查模型的概念流程"/><figcaption>仿真工作流概念示意图。</figcaption></figure><div class="contribution-note"><h3>我的贡献</h3><p>我用 Mathematica 和 COMSOL Java API 生成纤维几何并自动设置模型，再用 PowerShell 和 Python 运行和处理参数研究。</p></div><ul class="case-list"><li>构建几何可调的三维纤维网络。</li><li>为稳态计算设置材料属性、边界条件和网格。</li><li>批量运行不同模型并导出场与数据表。</li></ul></section><section class="case-chapter" id="verification"><div class="case-kicker">03 / 模型核查</div><h2>核查网格和能量平衡</h2><p>我核查单位、所选区域、边界条件、求解器行为、网格敏感性和能量平衡。</p><p>我用基准计算并统一输出格式，使各算例可以比较。</p></section><section class="case-chapter" id="capability"><div class="case-kicker">04 / 工程意义</div><h2>把纤维结构与保温设计联系起来</h2><p>比较不同纤维几何，可以看出结构如何影响预测的保温材料传热。仿真也为检验更简洁的材料模型提供算例。</p><a class="link-arrow" href="tools.html#simulation">查看我如何自动化仿真 ↗</a></section><p class="publication-note"><strong>研究披露</strong><br/>详细研究结果目前受到披露限制。本作品集仅对研究作概括性介绍，重点展示研究方法、技术能力和潜在工程应用。</p><div class="case-next"><div><span class="mono">下一个项目</span><h3>科学机器学习</h3></div><a aria-label="查看下一个项目" href="ml.html">↗</a></div></div></div>
+</main>
+<footer class="v2-footer">
+  <div class="v2-wrap"><span>Guanyu Zou <span class="v2-footer-separator">·</span> 科学 × 应用</span>
+    <nav aria-label="联系方式"><a href="mailto:guanyuuzouuu@outlook.com">电子邮件</a>
+<a href="https://www.linkedin.com/in/guanyu-zou/">LinkedIn</a>
+<a href="https://github.com/GuanyuZooou">GitHub</a></nav>
+  </div>
+</footer>
+</body>
+</html>

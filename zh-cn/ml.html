@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#08131c">
+  <title>科学机器学习与代理模型 | Guanyu Zou</title>
+  <meta name="description" content="检验更简洁的模型能否在免于重跑完整仿真的情况下估算导热系数。">
+  <link rel="canonical" href="https://guanyuzooou.github.io/guanyu-zou-portfolio-public/zh-cn/ml.html">
+  <link rel="alternate" hreflang="en" href="https://guanyuzooou.github.io/guanyu-zou-portfolio-public/ml.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://guanyuzooou.github.io/guanyu-zou-portfolio-public/zh-cn/ml.html">
+  <link rel="alternate" hreflang="x-default" href="https://guanyuzooou.github.io/guanyu-zou-portfolio-public/ml.html">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../portfolio-v2.css">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Guanyu Zou · 材料研究与工程">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_GB">
+  <meta property="og:title" content="科学机器学习与代理模型 | Guanyu Zou">
+  <meta property="og:description" content="检验更简洁的模型能否在免于重跑完整仿真的情况下估算导热系数。">
+  <meta property="og:url" content="https://guanyuzooou.github.io/guanyu-zou-portfolio-public/zh-cn/ml.html">
+  <meta property="og:image" content="https://guanyuzooou.github.io/guanyu-zou-portfolio-public/assets/social-preview-v2.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Guanyu Zou 的材料研究与工程作品集">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="科学机器学习与代理模型 | Guanyu Zou">
+  <meta name="twitter:description" content="检验更简洁的模型能否在免于重跑完整仿真的情况下估算导热系数。">
+  <meta name="twitter:image" content="https://guanyuzooou.github.io/guanyu-zou-portfolio-public/assets/social-preview-v2.png">
+  <script src="../portfolio-v2.js" defer></script>
+</head>
+<body class="v2-legacy">
+<a class="skip-link" href="#main-content">跳到主要内容</a>
+<header class="v2-header">
+  <div class="v2-wrap v2-header-inner">
+    <a class="v2-brand" href="./" aria-label="Guanyu Zou 首页">
+      <span class="v2-brand-mark" aria-hidden="true">GZ</span>
+      <span><strong>Guanyu Zou</strong><small>科学 × 应用</small></span>
+    </a>
+    <div class="v2-header-actions">
+      <a class="v2-language" href="../ml.html" lang="en" hreflang="en">English</a>
+      <button type="button" class="v2-menu-toggle" aria-expanded="false" aria-controls="portfolio-navigation" hidden>菜单</button>
+    </div>
+    <nav id="portfolio-navigation" class="v2-nav" aria-label="主导航"><a href="index.html#work">项目</a>
+<a href="index.html#approach">工作方法</a>
+<a href="index.html#about">关于我</a>
+<a href="index.html#contact">联系</a></nav>
+  </div>
+</header>
+<nav class="v2-research-nav" aria-label="博士研究"><div class="v2-wrap"><a href="index.html#doctoral-research">博士研究</a><ul><li><a href="fem.html">传热建模</a></li><li><a href="ml.html" aria-current="page">科学机器学习</a></li><li><a href="imaging.html">三维成像</a></li></ul></div></nav>
+<main id="main-content" tabindex="-1">
+<section class="case-hero"><div class="wrap"><a class="back-link" href="index.html#work">← 返回项目</a><div class="case-kicker">博士研究</div><h1 class="case-title">科学机器学习与代理建模</h1><p class="case-intro">我建立并检验 Python 模型，估算用于炉体热损失计算及保温设计的材料导热系数。</p><div class="case-toolkit"><div class="case-toolkit-item"><span>工具与方法</span><strong>Python · pandas · scikit-learn · XGBoost · SciPy</strong></div><div class="case-toolkit-item"><span>重点</span><strong>导热系数与炉体热损失</strong></div><div class="case-toolkit-item"><span>状态</span><strong>研究案例</strong></div></div></div></section><div class="section wrap case-story"><aside class="case-side" aria-label="页内导航"><p class="mono">本页内容</p><a href="#challenge">01 / 研究问题</a><a href="#approach">02 / 我的工作</a><a href="#verification">03 / 模型核查</a><a href="#capability">04 / 工程意义</a></aside><div class="case-main"><section class="case-chapter" id="challenge"><div class="case-kicker">01 / 研究问题</div><h2>用已有仿真预测新工况下的导热系数</h2><p>导热系数表征热量在材料中传递的难易程度。代理模型根据已有仿真估算导热系数，省去每次计算时重跑完整仿真。</p><p>这样可以在炉体模型中更方便地比较不同保温设计。</p></section><section class="case-chapter" id="approach"><div class="case-kicker">02 / 我的工作</div><h2>用 Python 拟合并比较模型</h2><figure class="case-figure public-visual"><img src="assets/ml-workflow.svg" width="780" height="350" loading="lazy" alt="整理仿真数据、比较模型并对未见工况进行测试的概念流程"/><figcaption>模型比较工作流概念示意图。</figcaption></figure><div class="contribution-note"><h3>我的贡献</h3><p>我用 Python 整理仿真数据，比较岭回归、高斯过程、极端随机树（Extra Trees）和 XGBoost。</p></div><ul class="case-list"><li>在数据表中记录变量名和单位。</li><li>用同一数据划分训练及检验不同模型。</li><li>将拟合模型导出为公式或表格，供其他软件使用。</li></ul></section><section class="case-chapter" id="verification"><div class="case-kicker">03 / 模型核查</div><h2>检验未见工况的预测</h2><p>我在交叉验证中将相关观测放在同一组，并留出特定工况单独测试。</p><p>我查看模型在采样点之间和数据边界附近的表现。在不同工具间移植模型时，我比较单位与预测值。</p></section><section class="case-chapter" id="capability"><div class="case-kicker">04 / 工程意义</div><h2>把估算值用于工程模型</h2><p>在原有仿真覆盖的条件范围内，炉体模型可以用这些估算值比较不同设计。</p><a class="link-arrow" href="tools.html#data">查看我如何整理数据 ↗</a></section><p class="publication-note"><strong>研究披露</strong><br/>详细研究结果目前受到披露限制。本作品集仅对研究作概括性介绍，重点展示研究方法、技术能力和潜在工程应用。</p><div class="case-next"><div><span class="mono">下一个项目</span><h3>三维成像与结构测量</h3></div><a aria-label="查看下一个项目" href="imaging.html">↗</a></div></div></div>
+</main>
+<footer class="v2-footer">
+  <div class="v2-wrap"><span>Guanyu Zou <span class="v2-footer-separator">·</span> 科学 × 应用</span>
+    <nav aria-label="联系方式"><a href="mailto:guanyuuzouuu@outlook.com">电子邮件</a>
+<a href="https://www.linkedin.com/in/guanyu-zou/">LinkedIn</a>
+<a href="https://github.com/GuanyuZooou">GitHub</a></nav>
+  </div>
+</footer>
+</body>
+</html>

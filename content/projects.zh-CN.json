@@ -1,0 +1,332 @@
+{
+  "title": "Guanyu Zou | 材料研究与工程作品集",
+  "description": "Guanyu Zou 的个人职业与技术作品集，涵盖材料传热建模、科学计算、三维成像、工程验证和科研工具。",
+  "categories": {
+    "knowledge": {
+      "label": "科研工具与知识工程"
+    },
+    "innovation": {
+      "label": "跨领域项目"
+    }
+  },
+  "projects": {
+    "fem": {
+      "title": "多尺度传热建模",
+      "summary": "用三维有限元模型研究纤维网络中的导热与辐射。",
+      "status": "博士研究"
+    },
+    "ml": {
+      "title": "科学机器学习与代理模型",
+      "summary": "检验更简洁的模型能否在免于重跑完整仿真的情况下估算导热系数。",
+      "status": "博士研究"
+    },
+    "imaging": {
+      "title": "三维成像与结构分析",
+      "summary": "对比类 CT 图像与参考结构，核查分辨率和采样如何影响测量。",
+      "status": "博士研究"
+    },
+    "tools": {
+      "title": "科学计算工作流",
+      "summary": "将建模、批量计算和数据导出自动化，并核查设置、单位和输出。",
+      "status": "技术实践"
+    },
+    "ai-for-science": {
+      "title": "面向材料研究的 AI",
+      "summary": "探索哪些结构测量可用于预测材料属性，以及怎样检验其价值。",
+      "status": "早期探索"
+    },
+    "openfoam": {
+      "title": "OpenFOAM 传热数值验证",
+      "status": "公开数值基准",
+      "summary": "我把有限元研究中用独立证据核查的习惯带到 OpenFOAM，通过解析解和守恒核算判断结果能否使用。",
+      "outcome": "辐射房间算例达到求解器停止条件时，壁面能量不平衡仍有 7.96%。从该状态续算后降至 0.918%，通过该研究设定的 5% 阈值。",
+      "stack": [
+        "OpenFOAM 13",
+        "Python",
+        "守恒核查"
+      ],
+      "entry": "https://guanyuzooou.github.io/openfoam-thermal-verification/zh-cn.html",
+      "actions": [
+        [
+          "阅读中文基准说明",
+          "https://github.com/GuanyuZooou/openfoam-thermal-verification/blob/main/README.zh-CN.md"
+        ]
+      ],
+      "media": {
+        "alt": "平板辐射、圆柱体共轭传热和房间壁面能量核算的 OpenFOAM 公开结果图",
+        "caption": "三项公开数值核查：平板辐射、圆柱体的散热与储热，以及房间的壁面能量收支。"
+      },
+      "feature_media": {
+        "alt": "OpenFOAM 房间续算过程中的各壁面热流及净热流",
+        "caption": "从原状态续算后，各壁面热流及净能量收支随迭代的变化。"
+      },
+      "sections": {
+        "a-converged-run-still-left-an-energy-gap": {
+          "title": "为什么停算后仍未通过检查？",
+          "text": "我希望用一项独立于停止残差的检查来判断结果。在粗网格辐射算例中，先将带符号的壁面功率相加，再用净功率的绝对值除以所有正功率之和。即使求解器已满足停算条件，壁面能量收支仍未过关。",
+          "evidenceLabels": [
+            "技术验证报告",
+            "归档检查结果"
+          ]
+        },
+        "tighten-the-stopping-rule-and-check-the-budget-again": {
+          "title": "从原状态续算，再核查收支",
+          "text": "续算沿用 1,192 个网格单元和 8 个辐射方向，将焓方程的外迭代残差目标从 10⁻³ 收紧至 10⁻⁴，并提高迭代上限。复核后，壁面能量收支达到标准。另有 21 组理想化平板算例均通过解析解对照。项目网站还介绍了流量守恒和瞬态圆柱体的热量收支。",
+          "evidenceLabels": [
+            "计算和检查脚本",
+            "两次房间计算的结果",
+            "运行记录与设置"
+          ]
+        },
+        "what-the-evidence-establishes": {
+          "title": "基准证据能说明什么",
+          "text": "现有证据支持所记录算例和设置下的数值一致性及守恒表现。房间的空间网格与角度离散收敛、瞬态算例的时间步敏感性，以及与物理测量的比较仍有待验证。",
+          "evidenceLabels": [
+            "上游资料与署名"
+          ]
+        },
+        "my-role": {
+          "title": "我的工作与 AI 的协助",
+          "text": "我发起研究，确定从官方流动算例过渡到传热的路线，并要求锁定环境、采用独立参照和验收条件。Codex 协助提出和实现算例变体，编写 Python 运行器及绘图代码，并执行有记录的计算和检查。求解器和官方教程输入来自 OpenFOAM Foundation。",
+          "evidenceLabels": [
+            "项目贡献记录（英文）"
+          ]
+        }
+      }
+    },
+    "palette-miner": {
+      "title": "Top-Journal Palette Miner · 科研图表配色",
+      "status": "已上线的浏览器工具",
+      "summary": "Palette Lab 帮科研人员理解参考图里的用色，并为自己的图表整理可以复核的配色方案。",
+      "outcome": "可以先分析内置示例或自己的图片，再在迁移工具中指定系列数量和突出重点，核查并导出配色方案，回到熟悉的绘图工具中应用。",
+      "stack": [
+        "浏览器图像分析",
+        "Python",
+        "科学可视化"
+      ],
+      "entry": "https://guanyuzooou.github.io/top-journal-palette-miner/?lang=zh-CN",
+      "actions": [
+        [
+          "浏览图库和论文案例",
+          "https://guanyuzooou.github.io/top-journal-palette-miner/?lang=zh-CN#examples"
+        ]
+      ],
+      "media": {
+        "alt": "当前 Palette Lab 分析界面，显示内置合成图和提取的候选颜色",
+        "caption": "当前 Palette Lab 的分析界面，使用内置合成图。图像在浏览器内处理。"
+      },
+      "gallery": [
+        {
+          "alt": "三张合成图演示类别、顺序和小面积重点的用色",
+          "caption": "三个原创合成例子展示颜色在不同图表中的用途。"
+        }
+      ],
+      "sections": {
+        "inspect-where-colour-does-work": {
+          "title": "读懂颜色在图里的作用",
+          "text": "这个项目源于制作论文图表时的实际问题。分析工具估算像素占比，提示颜色可能用于数据、中性色或强调，并检查白底对比度。细线和压缩都可能使估计失真，我会回到原图和它要传达的信息进行复核。",
+          "evidenceLabels": [
+            "分析与迁移工具的早期实现"
+          ]
+        },
+        "transfer-and-export": {
+          "title": "把用色思路迁移到自己的图",
+          "text": "我围绕使用者需要作出的判断设计迁移流程：哪些系列要区分，哪些信息应放在背景，什么最值得突出。同事试用后，我进一步调整了流程。双语界面切换时保留图片与结果，文字报告随语言变化，JSON 和 CSS 标识保持一致。",
+          "evidenceLabels": [
+            "早期自动检查记录"
+          ]
+        },
+        "credit-the-source": {
+          "title": "核查来源和适用范围",
+          "text": "图库采用原创合成图。项目另外提供四个 CC BY 4.0 论文案例，记录署名和修改情况。颜色角色来自启发式判断，最终要按发表尺寸复核。我确定以像素和候选角色为分析基础，借助 AI 实现工具，并按示例核查输出。",
+          "evidenceLabels": [
+            "第三方素材说明",
+            "项目公开界面与贡献说明"
+          ]
+        }
+      }
+    },
+    "career-intelligence": {
+      "title": "Career Intelligence Lab · 职业探索与求职工作台",
+      "status": "公开演示与本地工作台",
+      "summary": "Career Intelligence Lab 帮助研究人员和工程师了解陌生岗位，用可核查的经历对照要求，并决定哪些机会值得投入。",
+      "outcome": "可以查看虚构候选人的求职证据，也可以用同一组虚构岗位比较两种搜索方法。双语工作台将已经复核的证据贯穿到申请、跟进和复盘。",
+      "stack": [
+        "Node.js",
+        "本地 JSON 工作区",
+        "英文与简体中文"
+      ],
+      "entry": "https://guanyuzooou.github.io/career-intelligence-lab/?lang=zh-CN",
+      "actions": [
+        [
+          "体验跨行业案例",
+          "https://guanyuzooou.github.io/career-intelligence-lab/explore.html?lang=zh-CN"
+        ]
+      ],
+      "media": {
+        "alt": "Career Intelligence Lab 公开示例，比较虚构岗位要求与虚构候选人的证据",
+        "caption": "公开交互示例用虚构人物和岗位，让读者复核匹配依据及仍待回答的问题。"
+      },
+      "sections": {
+        "start-with-proof-for-each-requirement": {
+          "title": "从证据出发，比较不同路径",
+          "text": "我希望跨领域求职时也能逐项复核一段经历。切换语言后，证据仍可追溯到原始记录，翻译里的论断要经复核才能进入草稿。跨行业案例用同一组虚构职位比较按岗位名称和按能力搜索，再让读者检查准入要求、学习成本和可展示的成果。",
+          "evidenceLabels": [
+            "早期匹配和草稿逻辑",
+            "早期工作区的数据来源记录",
+            "跨行业案例设计与验收"
+          ]
+        },
+        "keep-the-private-workbench-local": {
+          "title": "用本地工作台管理真实记录",
+          "text": "单用户工作台把原始论断、复核过的措辞、申请材料和反馈保存在带版本的本地 JSON 文件里。公开网站使用合成示例。我从自己遇到的证据缺口和机会比较问题出发，借助 Codex 开发和核查流程。",
+          "evidenceLabels": [
+            "早期文件保存逻辑"
+          ]
+        },
+        "what-was-tested": {
+          "title": "哪些环节经过了核查",
+          "text": "早期双语工作台通过了 14 项合成回归检查。跨行业功能的归档记录记载了 43 项通过的自动测试，也在 Chromium 中检查了双语决策步骤。这些记录支持已测试的流程。实际招聘结果和搜索方法在现实中的收益仍需要前瞻证据。",
+          "evidenceLabels": [
+            "早期测试",
+            "早期浏览器检查记录",
+            "前瞻评估协议"
+          ]
+        }
+      }
+    },
+    "investment-research": {
+      "title": "个人投资研究",
+      "status": "离线研究预览",
+      "summary": "一项历史检验让我暂缓自动化一条固定交易规则，转而开发离线工具，用统一假设比较几种计划。",
+      "outcome": "固定规则在 14 个历史测试季度中只盈利 2 季，且每季都落后于资金占用相匹配的持有基准。后续 Python 工具用可复现的合成示例比较四种方案。",
+      "stack": [
+        "Python 命令行工具",
+        "历史回测",
+        "计划比较"
+      ],
+      "actions": [
+        [
+          "下载双语演示（MP4）",
+          "https://github.com/GuanyuZooou/personal-investment-research/blob/main/stock_research/docs/platform/media/plan-comparison-demo.mp4?raw=true"
+        ]
+      ],
+      "media": {
+        "alt": "本地 Python 程序用合成英镑价格比较四种投资方案，并标示示例回撤阈值",
+        "caption": "本地 Python 程序的公开演示。四种方案使用相同的合成价格、入金与费用假设。"
+      },
+      "sections": {
+        "let-a-negative-result-change-the-question": {
+          "title": "根据历史结果改变计划",
+          "text": "我想知道，一条简单的逢低买入规则是否值得为小额账户自动化。我将模拟成交与成本纳入检验，并用训练期资金占用确定持有基准的投入比例。证券范围、数据商修订、先前查看过的行情和未知的日内价格顺序都限制了推断。在检验假设下，我暂缓了这条规则。",
+          "evidenceLabels": [
+            "历史结果与局限",
+            "季度测试方式",
+            "历史数据来源",
+            "原研究图及署名"
+          ]
+        },
+        "compare-plans-on-the-same-assumptions": {
+          "title": "让下一次比较可复现",
+          "text": "本地工具用同一组生成价格和入金比较 60/40 股债组合、现金、买入持有股票与分批投入。演示把虚构计划从 60 个月缩短到 24 个月，观察总投入如何变化。当前比较仍需要经核验的市场输入和前瞻验证。",
+          "evidenceLabels": [
+            "筛选代码",
+            "比较代码",
+            "自动测试",
+            "录屏演示"
+          ]
+        },
+        "decisions-and-collaboration": {
+          "title": "我的工作与 AI 的协助",
+          "text": "我选定问题，将范围限定在研究与模拟，要求计入费用并设置公平对照，并决定保留负面结果。ChatGPT 和 Codex 协助查阅来源、设计检查、实现工具并复核计算。演示用于说明研究流程。",
+          "evidenceLabels": [
+            "项目决策与贡献记录"
+          ]
+        }
+      }
+    },
+    "writing-editor": {
+      "title": "基于证据的科学写作编辑",
+      "status": "公开 Codex Skill",
+      "summary": "我希望编辑工具能先帮作者判断证据支持什么，再打磨论文语言。",
+      "outcome": "公开的虚构案例保留了短时吸水量降低这一观测结果，并指出孔隙封闭与防水结论还需要哪些证据。",
+      "stack": [
+        "Codex Skill",
+        "科学编辑",
+        "论断核查"
+      ],
+      "actions": [
+        [
+          "试做吸水案例",
+          "https://github.com/GuanyuZooou/evidence-based-scientific-writing-editor/blob/main/examples/04-water-uptake/README.zh-CN.md"
+        ],
+        [
+          "试做图序案例",
+          "https://github.com/GuanyuZooou/evidence-based-scientific-writing-editor/blob/main/examples/05-light-sensor/README.zh-CN.md"
+        ]
+      ],
+      "sections": {
+        "apply-an-editorial-method-to-a-new-manuscript": {
+          "title": "先看证据，再动文字",
+          "text": "编辑 Skill 可以审查草稿、规划图表与论证顺序、修改段落，或根据所给证据起草。14 条规则各有依据和置信度。瓷砖案例要判断的是，十分钟的比较能够支持原文中的哪些表述。",
+          "evidenceLabels": [
+            "Skill 指令",
+            "固定方法文档",
+            "规则目录"
+          ]
+        },
+        "keep-editorial-decisions-accountable": {
+          "title": "由作者决定最终表述",
+          "text": "我设定了编辑的判断标准：改动应有依据可查，也要知道何时应该停。Codex 协助整理双语发布内容、编写虚构教学案例并执行检查。科学含义和最终措辞由作者把关。行为测试使用合成材料，超出材料与复合材料领域的适用性仍需检验。",
+          "evidenceLabels": [
+            "贡献与发布边界（英文）"
+          ]
+        }
+      }
+    },
+    "writing-method": {
+      "title": "提炼科学写作方法",
+      "status": "公开 Codex Skill",
+      "summary": "我整理了一套方法，从范围明确的一组论文中学习编辑判断，并把有证据支持的做法写成带适用条件的规则。",
+      "outcome": "虚构的结果开头案例演示如何从观察提炼出包含例外的规则。交付的记录列出证据、竞争解释和置信度，供读者复核。",
+      "stack": [
+        "Codex Skill",
+        "文献分析",
+        "Python"
+      ],
+      "actions": [
+        [
+          "试做结果开头案例",
+          "https://github.com/GuanyuZooou/distill-scientific-writing-method/blob/main/examples/results-opening/README.zh-CN.md"
+        ]
+      ],
+      "sections": {
+        "document-where-a-writing-rule-comes-from": {
+          "title": "找出共同做法，再找反例",
+          "text": "先固定论文范围，记录写作贡献的证据，再寻找反例，检查是否能用期刊要求或合作者解释。虚构案例中，读者已懂指标时，可先写实测比较。若读者还不知道正值表示什么，就需要先定义指标。",
+          "evidenceLabels": [
+            "Skill 指令",
+            "来源核查指南",
+            "交付要求"
+          ]
+        },
+        "hand-the-method-to-an-editor": {
+          "title": "把复核结果整理成可用手册",
+          "text": "我要求一条有用的规则解释编辑判断、呈现证据与例外，并让作者能在另一篇论文里用自己的话应用。手册记录带条件的建议。作者也可将已复核的规则交给独立运行的编辑 Skill 作为背景。Codex 协助编写流程说明、准备公开案例和检查发布内容。",
+          "evidenceLabels": [
+            "工作区初始化脚本",
+            "文件结构检查脚本",
+            "贡献说明（英文）"
+          ]
+        },
+        "verify-the-handoff-files": {
+          "title": "检查交付文件，再判断证据",
+          "text": "初始化和校验脚本检查所需文件和字段是否齐备。发表的论文只能看到最终选择，共同写作有时难以确定贡献归属。虚构案例演示怎样记录并质疑规则。对真实作者下结论需要回到原始来源核实。",
+          "evidenceLabels": [
+            "校验器源码"
+          ]
+        }
+      }
+    }
+  }
+}

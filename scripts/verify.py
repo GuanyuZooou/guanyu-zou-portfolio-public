@@ -11,9 +11,12 @@ import subprocess
 from urllib.parse import unquote, urljoin, urlsplit
 from xml.etree import ElementTree
 
+from build import LEGACY_DIAGRAMS, ZH_DIR, public_url
+
 
 ROOT = Path(__file__).resolve().parents[1]
 BASELINE = "1ba1baf"
+RELEASE_BASELINE = "3a541c3431ec3ef6002e2d21f6e09f29e00ad597"
 BASE = "https://guanyuzooou.github.io/guanyu-zou-portfolio-public/"
 PROFILE_CONTACT = {
     "email": "guanyuuzouuu@outlook.com",
@@ -128,8 +131,9 @@ def verify():
             issues.append(f"site-config.js: {key} differs from the approved public contact")
 
     projects = catalogue["projects"]
-    expected_pages = {"index.html", *(f'{project["id"]}.html' for project in projects)}
-    existing = {path.name for path in ROOT.glob("*.html")}
+    english_pages = {"index.html", *(f'{project["id"]}.html' for project in projects)}
+    expected_pages = english_pages | {ZH_DIR + name for name in english_pages}
+    existing = {path.relative_to(ROOT).as_posix() for folder in (ROOT, ROOT / ZH_DIR) for path in folder.glob("*.html")}
     if existing != expected_pages:
         issues.append(f"catalogue/page mismatch: missing {sorted(expected_pages - existing)}, extra {sorted(existing - expected_pages)}")
     page_names = expected_pages & existing
@@ -156,18 +160,29 @@ def verify():
                 issues.append(f"{path}: inconsistent catalogue records")
             media[path] = entry
 
-    allowed_assets = baseline_assets | set(media) | {SOCIAL, PUBLIC_CV}
-    actual_assets = {path.relative_to(ROOT).as_posix() for path in (ROOT / "assets").rglob("*") if path.is_file()}
+    zh_assets = {ZH_DIR + "assets/" + name for name in LEGACY_DIAGRAMS}
+    allowed_assets = baseline_assets | set(media) | {SOCIAL, PUBLIC_CV} | zh_assets
+    actual_assets = {
+        path.relative_to(ROOT).as_posix()
+        for folder in (ROOT / "assets", ROOT / ZH_DIR / "assets")
+        for path in folder.rglob("*") if path.is_file()
+    }
     if actual_assets != allowed_assets:
         issues.append(f"asset allowlist mismatch: missing {sorted(allowed_assets - actual_assets)}, extra {sorted(actual_assets - allowed_assets)}")
     if SOCIAL in actual_assets and png_size(SOCIAL) != (1200, 630):
         issues.append(f"{SOCIAL}: expected 1200 × 630 pixels")
-    if PUBLIC_CV in actual_assets and not (ROOT / PUBLIC_CV).read_bytes().startswith(b"%PDF-"):
-        issues.append(f"{PUBLIC_CV}: expected a PDF file")
-    if "index.html" in pages:
-        cv_links = [attrs for tag, attrs in pages["index.html"].elements if tag == "a" and attrs.get("href") == PUBLIC_CV]
-        if len(cv_links) != 2 or any("download" not in attrs for attrs in cv_links):
-            issues.append("index.html: the hero and contact section must link to the public CV download")
+    if PUBLIC_CV in actual_assets:
+        approved_cv = subprocess.check_output(["git", "-C", str(ROOT), "show", f"{RELEASE_BASELINE}:{PUBLIC_CV}"])
+        if (ROOT / PUBLIC_CV).read_bytes() != approved_cv or not approved_cv.startswith(b"%PDF-"):
+            issues.append(f"{PUBLIC_CV}: differs from the approved release PDF")
+    for name in ("index.html", ZH_DIR + "index.html"):
+        if name in pages:
+            cv_links = [
+                attrs for tag, attrs in pages[name].elements
+                if tag == "a" and attrs.get("href") and local_target(attrs["href"], name) == (PUBLIC_CV, "")
+            ]
+            if len(cv_links) != 2 or any("download" not in attrs for attrs in cv_links):
+                issues.append(f"{name}: the hero and contact section must link to the approved PDF download")
 
     public_paths = expected_pages | allowed_assets | PUBLIC_ROOT
     tracked = set(git("ls-files", "-z", "--cached", "--others", "--exclude-standard").split("\0")) - {""}
@@ -195,7 +210,13 @@ def verify():
     external = set()
     canonicals = set()
     for name, page in pages.items():
-        expected_url = urljoin(BASE, "" if name == "index.html" else name)
+        is_chinese = name.startswith(ZH_DIR)
+        counterpart = name.removeprefix(ZH_DIR) if is_chinese else ZH_DIR + name
+        language = "zh-CN" if is_chinese else "en"
+        other_lang = "en" if is_chinese else "zh-CN"
+        expected_url = public_url(name)
+        other_url = public_url(counterpart)
+        en_url = other_url if is_chinese else expected_url
         canonicals.add(expected_url)
         values = [
             attrs.get("href", "") for tag, attrs in page.elements
@@ -203,8 +224,22 @@ def verify():
         ]
         if values != [expected_url]:
             issues.append(f"{name}: canonical must be {expected_url}")
+        alternates = [
+            (attrs.get("hreflang"), attrs.get("href")) for tag, attrs in page.elements
+            if tag == "link" and attrs.get("rel") == "alternate"
+        ]
+        if Counter(alternates) != Counter([(language, expected_url), (other_lang, other_url), ("x-default", en_url)]):
+            issues.append(f"{name}: incorrect language alternates")
+        html_languages = [attrs.get("lang") for tag, attrs in page.elements if tag == "html"]
+        switches = [attrs for tag, attrs in page.elements if tag == "a" and attrs.get("class") == "v2-language"]
+        if html_languages != [language] or len(switches) != 1 or switches[0].get("lang") != other_lang or (
+            local_target(switches[0]["href"], name) != (counterpart, "")
+        ):
+            issues.append(f"{name}: page language or counterpart link is incorrect")
         for key, expected in {
             "og:type": "website",
+            "og:locale": "zh_CN" if is_chinese else "en_GB",
+            "og:locale:alternate": "en_GB" if is_chinese else "zh_CN",
             "og:title": page.title,
             "og:url": expected_url,
             "og:image": urljoin(BASE, SOCIAL),
@@ -294,6 +329,39 @@ def verify():
         ]
         if old_structure != new_structure:
             issues.append(f"{name}: case-study structure, routes or media differ from {BASELINE}")
+
+    chinese_disclosure = json.loads(read("content/locale.zh-CN.json"))["disclosure"]
+    for name in sorted(english_pages):
+        if name not in pages or ZH_DIR + name not in pages:
+            continue
+        zh = ZH_DIR + name
+        old_page = Page(git("show", f"{RELEASE_BASELINE}:{name}"))
+        removed = set(old_page.ids) - set(pages[name].ids)
+        if removed:
+            issues.append(f"{name}: existing English anchors removed: {sorted(removed)}")
+        if pages[name].ids != pages[zh].ids:
+            issues.append(f"{name}: the locale editions have different anchor IDs")
+        if name in {"index.html", "fem.html", "ml.html", "imaging.html"} and chinese_disclosure not in texts[zh]:
+            issues.append(f"{zh}: translated Research Disclosure is missing")
+        if name in legacy_cases:
+            old_body = MAIN.search(git("show", f"{RELEASE_BASELINE}:{name}"))
+            new_body = MAIN.search(texts[name])
+            if not old_body or not new_body or old_body[1].strip() != new_body[1].strip():
+                issues.append(f"{name}: the approved English case body changed")
+
+    for project in (item for item in projects if not item.get("legacy")):
+        path = project["id"] + ".html"
+        repo = f'https://github.com/GuanyuZooou/{project["repo"]}'
+        versions = [project.get(key, "") for key in ("main", "revision")]
+        if any(not re.fullmatch(r"[0-9a-f]{40}", value) for value in versions):
+            issues.append(f"{path}: full, pinned source revisions are required")
+        for name in (path, ZH_DIR + path):
+            if name not in pages:
+                continue
+            hrefs = {attrs.get("href") for tag, attrs in pages[name].elements if tag == "a"}
+            for version in versions:
+                if f"{repo}/commit/{version}" not in hrefs:
+                    issues.append(f"{name}: missing version record for {version}")
 
     sitemap = ROOT / "sitemap.xml"
     if sitemap.is_file():

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#08131c">
+  <title>OpenFOAM 传热数值验证 | Guanyu Zou</title>
+  <meta name="description" content="我把有限元研究中用独立证据核查的习惯带到 OpenFOAM，通过解析解和守恒核算判断结果能否使用。">
+  <link rel="canonical" href="https://guanyuzooou.github.io/guanyu-zou-portfolio-public/zh-cn/openfoam.html">
+  <link rel="alternate" hreflang="en" href="https://guanyuzooou.github.io/guanyu-zou-portfolio-public/openfoam.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://guanyuzooou.github.io/guanyu-zou-portfolio-public/zh-cn/openfoam.html">
+  <link rel="alternate" hreflang="x-default" href="https://guanyuzooou.github.io/guanyu-zou-portfolio-public/openfoam.html">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../portfolio-v2.css">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Guanyu Zou · 材料研究与工程">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_GB">
+  <meta property="og:title" content="OpenFOAM 传热数值验证 | Guanyu Zou">
+  <meta property="og:description" content="我把有限元研究中用独立证据核查的习惯带到 OpenFOAM，通过解析解和守恒核算判断结果能否使用。">
+  <meta property="og:url" content="https://guanyuzooou.github.io/guanyu-zou-portfolio-public/zh-cn/openfoam.html">
+  <meta property="og:image" content="https://guanyuzooou.github.io/guanyu-zou-portfolio-public/assets/social-preview-v2.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Guanyu Zou 的材料研究与工程作品集">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="OpenFOAM 传热数值验证 | Guanyu Zou">
+  <meta name="twitter:description" content="我把有限元研究中用独立证据核查的习惯带到 OpenFOAM，通过解析解和守恒核算判断结果能否使用。">
+  <meta name="twitter:image" content="https://guanyuzooou.github.io/guanyu-zou-portfolio-public/assets/social-preview-v2.png">
+  <script src="../portfolio-v2.js" defer></script>
+</head>
+<body class="v2-page">
+<a class="skip-link" href="#main-content">跳到主要内容</a>
+<header class="v2-header">
+  <div class="v2-wrap v2-header-inner">
+    <a class="v2-brand" href="./" aria-label="Guanyu Zou 首页">
+      <span class="v2-brand-mark" aria-hidden="true">GZ</span>
+      <span><strong>Guanyu Zou</strong><small>科学 × 应用</small></span>
+    </a>
+    <div class="v2-header-actions">
+      <a class="v2-language" href="../openfoam.html" lang="en" hreflang="en">English</a>
+      <button type="button" class="v2-menu-toggle" aria-expanded="false" aria-controls="portfolio-navigation" hidden>菜单</button>
+    </div>
+    <nav id="portfolio-navigation" class="v2-nav" aria-label="主导航"><a href="index.html#work">项目</a>
+<a href="index.html#approach">工作方法</a>
+<a href="index.html#about">关于我</a>
+<a href="index.html#contact">联系</a></nav>
+  </div>
+</header>
+
+<main id="main-content" tabindex="-1">
+<header class="v2-case-header">
+  <div class="v2-wrap">
+    <a class="v2-text-link" href="index.html#research">数值验证与科学计算工作流</a>
+    <p class="v2-kicker">公开数值基准</p>
+    <h1>OpenFOAM 传热数值验证</h1>
+    <p class="v2-lead">我把有限元研究中用独立证据核查的习惯带到 OpenFOAM，通过解析解和守恒核算判断结果能否使用。</p>
+    <div class="v2-actions"><a class="v2-button v2-button-primary" href="https://guanyuzooou.github.io/openfoam-thermal-verification/zh-cn.html">打开项目网站</a><a class="v2-button" href="https://github.com/GuanyuZooou/openfoam-thermal-verification/blob/main/README.zh-CN.md">阅读中文基准说明</a></div>
+    <ul class="v2-tags" aria-label="工具与方法"><li>OpenFOAM 13</li><li>Python</li><li>守恒核查</li></ul>
+  </div>
+</header>
+<div class="v2-wrap v2-case-content">
+  <aside class="v2-case-aside">
+    <nav aria-label="本页内容"><p class="v2-kicker">本页内容</p><ul><li><a href="#a-converged-run-still-left-an-energy-gap">为什么停算后仍未通过检查？</a></li><li><a href="#tighten-the-stopping-rule-and-check-the-budget-again">从原状态续算，再核查收支</a></li><li><a href="#what-the-evidence-establishes">基准证据能说明什么</a></li><li><a href="#my-role">我的工作与 AI 的协助</a></li></ul></nav>
+    <dl class="v2-versions" id="versions">
+      <dt>已核对的 main 版本</dt><dd><a href="https://github.com/GuanyuZooou/openfoam-thermal-verification/commit/3ec3ac62961a957092b8e43df9291dedfd57a238">3ec3ac6</a></dd>
+      <dt>早期证据版本</dt><dd><a href="https://github.com/GuanyuZooou/openfoam-thermal-verification/commit/38f8fc0f1b574ee8b0b5d41d3880cfa811748ce7">38f8fc0</a></dd>
+    </dl>
+    <a class="v2-text-link" href="https://github.com/GuanyuZooou/openfoam-thermal-verification">GitHub 仓库</a>
+  </aside>
+  <div class="v2-case-main" id="case-overview">
+    <p class="v2-case-outcome">辐射房间算例达到求解器停止条件时，壁面能量不平衡仍有 7.96%。从该状态续算后降至 0.918%，通过该研究设定的 5% 阈值。</p>
+    <figure class="v2-case-figure">
+  <img src="../assets/projects/openfoam-verification.png" width="2623" height="741" alt="平板辐射、圆柱体共轭传热和房间壁面能量核算的 OpenFOAM 公开结果图" loading="lazy" decoding="async">
+  <figcaption>三项公开数值核查：平板辐射、圆柱体的散热与储热，以及房间的壁面能量收支。
+    <span><a href="../assets/projects/openfoam-verification.png">查看原图</a> <span aria-hidden="true">·</span> <a href="https://github.com/GuanyuZooou/openfoam-thermal-verification/blob/38f8fc0f1b574ee8b0b5d41d3880cfa811748ce7/evidence/figures/verification-overview.png">图片来源</a></span>
+  </figcaption>
+</figure>
+    <section class="v2-case-section" id="a-converged-run-still-left-an-energy-gap">
+  <h2>为什么停算后仍未通过检查？</h2>
+  <p>我希望用一项独立于停止残差的检查来判断结果。在粗网格辐射算例中，先将带符号的壁面功率相加，再用净功率的绝对值除以所有正功率之和。即使求解器已满足停算条件，壁面能量收支仍未过关。</p>
+  <ul class="v2-evidence-links" aria-label="固定版本证据"><li><a href="https://github.com/GuanyuZooou/openfoam-thermal-verification/blob/38f8fc0f1b574ee8b0b5d41d3880cfa811748ce7/REPORT.md">技术验证报告</a></li><li><a href="https://github.com/GuanyuZooou/openfoam-thermal-verification/blob/38f8fc0f1b574ee8b0b5d41d3880cfa811748ce7/evidence/data/checks.csv">归档检查结果</a></li></ul>
+</section><section class="v2-case-section" id="tighten-the-stopping-rule-and-check-the-budget-again">
+  <h2>从原状态续算，再核查收支</h2>
+  <p>续算沿用 1,192 个网格单元和 8 个辐射方向，将焓方程的外迭代残差目标从 10⁻³ 收紧至 10⁻⁴，并提高迭代上限。复核后，壁面能量收支达到标准。另有 21 组理想化平板算例均通过解析解对照。项目网站还介绍了流量守恒和瞬态圆柱体的热量收支。</p>
+  <ul class="v2-evidence-links" aria-label="固定版本证据"><li><a href="https://github.com/GuanyuZooou/openfoam-thermal-verification/blob/38f8fc0f1b574ee8b0b5d41d3880cfa811748ce7/scripts/run.py">计算和检查脚本</a></li><li><a href="https://github.com/GuanyuZooou/openfoam-thermal-verification/blob/38f8fc0f1b574ee8b0b5d41d3880cfa811748ce7/evidence/data/radiation_endpoints.csv">两次房间计算的结果</a></li><li><a href="https://github.com/GuanyuZooou/openfoam-thermal-verification/blob/38f8fc0f1b574ee8b0b5d41d3880cfa811748ce7/evidence/provenance.json">运行记录与设置</a></li></ul>
+</section><section class="v2-case-section" id="what-the-evidence-establishes">
+  <h2>基准证据能说明什么</h2>
+  <p>现有证据支持所记录算例和设置下的数值一致性及守恒表现。房间的空间网格与角度离散收敛、瞬态算例的时间步敏感性，以及与物理测量的比较仍有待验证。</p>
+  <ul class="v2-evidence-links" aria-label="固定版本证据"><li><a href="https://github.com/GuanyuZooou/openfoam-thermal-verification/blob/38f8fc0f1b574ee8b0b5d41d3880cfa811748ce7/THIRD_PARTY.md">上游资料与署名</a></li></ul>
+</section><section class="v2-case-section" id="my-role">
+  <h2>我的工作与 AI 的协助</h2>
+  <p>我发起研究，确定从官方流动算例过渡到传热的路线，并要求锁定环境、采用独立参照和验收条件。Codex 协助提出和实现算例变体，编写 Python 运行器及绘图代码，并执行有记录的计算和检查。求解器和官方教程输入来自 OpenFOAM Foundation。</p>
+  <ul class="v2-evidence-links" aria-label="固定版本证据"><li><a href="https://github.com/GuanyuZooou/openfoam-thermal-verification/blob/3ec3ac62961a957092b8e43df9291dedfd57a238/README.md#my-role-and-how-i-used-ai">项目贡献记录（英文）</a></li></ul>
+</section>
+    <figure class="v2-case-figure">
+  <img src="../assets/projects/openfoam-room.png" width="1323" height="763" alt="OpenFOAM 房间续算过程中的各壁面热流及净热流" loading="lazy" decoding="async">
+  <figcaption>从原状态续算后，各壁面热流及净能量收支随迭代的变化。
+    <span><a href="../assets/projects/openfoam-room.png">查看原图</a> <span aria-hidden="true">·</span> <a href="https://github.com/GuanyuZooou/openfoam-thermal-verification/blob/38f8fc0f1b574ee8b0b5d41d3880cfa811748ce7/evidence/figures/fvdom-continuation/hotRadiationRoomFvDOM-conservation.png">图片来源</a></span>
+  </figcaption>
+</figure>
+
+  </div>
+</div>
+</main>
+<footer class="v2-footer">
+  <div class="v2-wrap"><span>Guanyu Zou <span class="v2-footer-separator">·</span> 科学 × 应用</span>
+    <nav aria-label="联系方式"><a href="mailto:guanyuuzouuu@outlook.com">电子邮件</a>
+<a href="https://www.linkedin.com/in/guanyu-zou/">LinkedIn</a>
+<a href="https://github.com/GuanyuZooou">GitHub</a></nav>
+  </div>
+</footer>
+</body>
+</html>
